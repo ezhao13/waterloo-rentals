@@ -11,7 +11,7 @@ const PRODUCTION = {
   REDIS_URL: 'rediss://default:secret@example.upstash.io:6379',
   GOOGLE_CLIENT_ID: '1234-abc.apps.googleusercontent.com',
   GOOGLE_CLIENT_SECRET: 'GOCSPX-not-a-real-secret',
-  STRIPE_SECRET_KEY: 'sk_test_51NotARealKey',
+  STRIPE_SECRET_KEY: 'sk_test_fake_key_for_tests',
   STRIPE_WEBHOOK_SECRET: 'whsec_NotARealSecret',
 };
 
