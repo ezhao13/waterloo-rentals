@@ -1,5 +1,6 @@
 import { LANDMARKS, NEIGHBOURHOODS } from '@wr/shared';
 
+import { landmarkDistances } from '../../modules/geo/distances.js';
 import { DateScalar, DateTimeScalar } from '../scalars.js';
 import type { Resolvers } from '../generated/resolvers-types.js';
 
@@ -24,5 +25,10 @@ export const resolvers: Resolvers = {
 
   LandmarkInfo: {
     location: (landmark) => ({ lat: landmark.lat, lng: landmark.lng }),
+  },
+
+  Neighbourhood: {
+    centre: (neighbourhood) => ({ lat: neighbourhood.lat, lng: neighbourhood.lng }),
+    distances: (neighbourhood) => landmarkDistances(neighbourhood),
   },
 };

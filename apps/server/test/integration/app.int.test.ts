@@ -67,6 +67,27 @@ describe('GraphQL endpoint', () => {
     expect(body.data?.neighbourhoods.length).toBeGreaterThan(10);
   });
 
+  it('serves each neighbourhood with its distances to the landmarks, nearest first', async () => {
+    const res = await app
+      .graphql(
+        `{ neighbourhoods { id centre { lat lng } distances { km walkMinutes landmark { id } } } }`,
+      )
+      .expect(200);
+    const body = gqlBody<{
+      neighbourhoods: Array<{
+        id: string;
+        centre: { lat: number; lng: number };
+        distances: Array<{ km: number; walkMinutes: number; landmark: { id: string } }>;
+      }>;
+    }>(res);
+    expect(body.errors).toBeUndefined();
+    const uptown = body.data?.neighbourhoods.find((n) => n.id === 'uptown');
+    expect(uptown?.centre).toEqual({ lat: 43.4655, lng: -80.5228 });
+    expect(uptown?.distances).toHaveLength(5);
+    expect(uptown?.distances[0]).toMatchObject({ landmark: { id: 'UPTOWN_WATERLOO' } });
+    expect(uptown?.distances[0]?.km).toBeLessThan(0.1);
+  });
+
   it('returns null for `me` when signed out', async () => {
     const res = await app.graphql(`{ me { id email } }`).expect(200);
     expect(res.body).toEqual({ data: { me: null } });
