@@ -1,0 +1,67 @@
+/*
+ * Design tokens — "notice board, set properly".
+ * Newsprint paper, near-black ink, one brick-red accent (Uptown's storefronts),
+ * river green only for available/confirmed. Every text colour below meets
+ * WCAG AA (≥ 4.5:1) on --paper and on its own tint; ratios noted where it matters.
+ */
+:root {
+  --paper: #f5f0e6;
+  --paper-raised: #fbf8f2;
+  --paper-sunken: #ebe4d6;
+  --ink: #1c1a17; /* 15.3:1 on paper */
+  --ink-soft: #3d3933; /* 10.1:1 */
+  --ink-muted: #5c564c; /* 6.4:1; 5.7:1 on --paper-sunken */
+  --rule: #cdc3b1; /* decorative hairlines only */
+  --rule-strong: var(--ink);
+  --field-border: #7a7266; /* 4.2:1, above the 3:1 needed for control borders */
+
+  --brick: #a23b2a; /* 5.8:1; --paper-raised text on brick is 6.2:1 */
+  --brick-dark: #7e2b1e;
+  --brick-tint: #f3dfd8; /* brick text on it: 5.1:1 */
+  --river: #2f5d50; /* 6.6:1 */
+  --river-tint: #dce9e3; /* river text on it: 6.0:1 */
+  --amber: #85580a; /* 5.4:1 */
+  --amber-tint: #f4e6c9; /* amber text on it: 5.0:1 */
+  --focus: var(--ink);
+
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-display: clamp(2.25rem, 1.55rem + 3vw, 3.75rem);
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-body: 1.55;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  --radius: 3px;
+  --page-max: 72rem;
+  --measure: 38rem;
+  --gutter: var(--space-4);
+  --control-height: 2.75rem;
+  --duration: 160ms;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: var(--space-8);
+  }
+}

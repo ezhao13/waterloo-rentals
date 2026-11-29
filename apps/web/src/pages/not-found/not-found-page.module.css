@@ -1,0 +1,23 @@
+.page {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  padding-block: var(--space-8) var(--space-12);
+}
+
+.code {
+  color: var(--brick);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+}
+
+.heading {
+  font-size: var(--text-3xl);
+}
+
+.body {
+  margin-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}

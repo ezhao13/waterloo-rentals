@@ -1,0 +1,20 @@
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  border-left: 3px solid var(--brick);
+  background: var(--paper-raised);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.message {
+  max-width: var(--measure);
+  color: var(--ink-soft);
+}

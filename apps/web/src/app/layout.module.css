@@ -1,0 +1,135 @@
+.shell {
+  display: grid;
+  /* minmax(0, …): wide content scrolls inside its own box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  /* Banner, header, main, footer. The skip link is out of flow and takes no row. */
+  grid-template-rows: auto auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.skipLink {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper-raised);
+  border: 2px solid var(--ink);
+  font-weight: 600;
+  transform: translateY(-300%);
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+/* Demo notice: inverted strip so it reads as a label on the page, not part of it. */
+.banner {
+  --focus: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.bannerInner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--gutter);
+}
+
+.bannerLink {
+  color: inherit;
+  white-space: nowrap;
+}
+
+.bannerLink:hover {
+  color: var(--brick-tint);
+}
+
+.header {
+  border-bottom: 2px solid var(--ink);
+}
+
+.headerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter);
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: inline-block;
+  padding-block: var(--space-2);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.navLink[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--brick);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.main {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+}
+
+.main:focus,
+.main :global(h1[tabindex='-1']:focus) {
+  outline: none;
+}
+
+.footer {
+  border-top: 1px solid var(--rule);
+  background: var(--paper-sunken);
+  font-size: var(--text-sm);
+}
+
+.footerInner {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-10);
+}
+
+.footerName {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.footerNote {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.footerLinks a {
+  display: inline-block;
+  padding-block: var(--space-1);
+}
