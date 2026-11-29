@@ -1,0 +1,68 @@
+# Local development and CI only. Production runs on Vercel + Neon + Upstash.
+#
+#   docker compose up -d db redis                 Postgres 17 + pgvector, Redis
+#   docker compose --profile app up --build       the production image on :4000
+#   docker compose --profile stripe up stripe     forward Stripe test webhooks to :4000
+name: waterloo-rentals
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: wr
+      POSTGRES_PASSWORD: wr
+      POSTGRES_DB: waterloo_rentals
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wr -d waterloo_rentals']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    # Cache and rate-limit state only; nothing here needs to survive a restart.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    profiles: [app]
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      APP_URL: http://localhost:4000
+      PORT: '4000'
+      DATABASE_URL: postgres://wr:wr@db:5432/waterloo_rentals
+      DATABASE_URL_UNPOOLED: ''
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '127.0.0.1:4000:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  stripe:
+    profiles: [stripe]
+    image: stripe/stripe-cli:latest
+    command: ['listen', '--forward-to', 'host.docker.internal:4000/api/stripe/webhook']
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+volumes:
+  db-data:
