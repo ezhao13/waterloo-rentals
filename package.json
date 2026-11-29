@@ -57,5 +57,13 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y-x": {
+      "minimatch": "11.0.9"
+    },
+    "graphql-config": {
+      "minimatch": "11.0.9"
+    }
   }
 }
