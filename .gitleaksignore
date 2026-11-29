@@ -1,0 +1,4 @@
+# Known false positives in history, by gitleaks fingerprint (commit:file:rule:line).
+# A fake Stripe test key used as a fixture in the env-validation unit test. The fixture
+# has since been renamed to a value that no longer has the shape of a real key.
+2cd48f976cc74e85a297000a5c7d451f183f1aa6:apps/server/src/config/env.test.ts:stripe-access-token:14
