@@ -198,7 +198,10 @@ type Mutation {
 }
 
 type Neighbourhood {
+  centre: GeoPoint!
   city: String!
+  """From the neighbourhood's centre to each landmark, nearest first."""
+  distances: [LandmarkDistance!]!
   id: ID!
   name: String!
 }

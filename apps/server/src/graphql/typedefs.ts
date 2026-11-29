@@ -118,6 +118,9 @@ export const typeDefs = /* GraphQL */ `
     id: ID!
     name: String!
     city: String!
+    centre: GeoPoint!
+    "From the neighbourhood's centre to each landmark, nearest first."
+    distances: [LandmarkDistance!]!
   }
 
   type LandmarkInfo {

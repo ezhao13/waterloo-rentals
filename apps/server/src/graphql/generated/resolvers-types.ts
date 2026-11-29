@@ -236,7 +236,10 @@ export type MutationUpdateListingArgs = {
 
 export type Neighbourhood = {
   __typename?: 'Neighbourhood';
+  centre: GeoPoint;
   city: Scalars['String']['output'];
+  /** From the neighbourhood's centre to each landmark, nearest first. */
+  distances: Array<LandmarkDistance>;
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
 };
@@ -660,7 +663,9 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
 };
 
 export type NeighbourhoodResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Neighbourhood'] = ResolversParentTypes['Neighbourhood']> = {
+  centre?: Resolver<ResolversTypes['GeoPoint'], ParentType, ContextType>;
   city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  distances?: Resolver<Array<ResolversTypes['LandmarkDistance']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
