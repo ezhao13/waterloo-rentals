@@ -1,0 +1,168 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-2xl);
+}
+
+.note {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* Ledger: hairline rows, a heavy rule under the column heads, figures right-aligned. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  padding: 0 0 var(--space-2);
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.table tbody th,
+.table tbody td {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  /* Name and figures share a first baseline, whatever their fonts. */
+  vertical-align: baseline;
+}
+
+.table tbody th {
+  padding-right: var(--space-3);
+  font-weight: inherit;
+  text-align: left;
+}
+
+/* On phones the figure columns shrink to their content, leaving the names as much room as possible. */
+.table .distance {
+  width: 1%;
+  padding-left: var(--space-4);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.city,
+.walk {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.km {
+  display: block;
+  font-size: var(--text-base);
+}
+
+.wideOnly {
+  display: none;
+}
+
+.skeleton {
+  display: grid;
+  /* Stands in for the column heads, so the rows land where the real ones will. */
+  margin-top: calc(var(--text-xs) * 1.55 + var(--space-2));
+  border-top: 2px solid var(--ink);
+}
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 4.5rem);
+  align-items: center;
+  justify-items: end;
+  gap: var(--space-4);
+  min-height: 4.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.skeletonRow > :first-child {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.skeletonRow > :nth-child(4) {
+  display: none;
+}
+
+/* Below 360px: "13 min" (the column says what it measures) and wrapping column heads. */
+@media (max-width: 22.49rem) {
+  .walkSuffix {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table .distance {
+    padding-left: var(--space-3);
+  }
+
+  .table thead .distance {
+    white-space: normal;
+  }
+}
+
+@media (min-width: 40rem) {
+  .wideOnly {
+    display: table-cell;
+  }
+
+  .table .distance {
+    width: 8rem;
+  }
+
+  .name {
+    font-size: var(--text-lg);
+  }
+
+  .skeletonRow {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 8rem);
+  }
+
+  .skeletonRow > :nth-child(4) {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-12);
+    padding-top: var(--space-8);
+  }
+
+  .intro {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
