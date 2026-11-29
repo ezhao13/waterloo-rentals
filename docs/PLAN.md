@@ -6,11 +6,11 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 
 | | |
 |---|---|
-| **Current milestone** | M1 — foundation |
+| **Current milestone** | M2 — auth and RBAC |
 | **Last updated** | 2026-11-29 |
-| **Done so far** | M0: SPEC, PLAN, SETUP, .env.example; vendor facts verified (see hand-off log) |
-| **Next step** | T1.1 repo restructure + tooling |
-| **Blocked on owner** | Nothing yet (accounts are needed only for the live deploy; local dev and CI run on fakes) |
+| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI |
+| **Next step** | T2.1 sessions → T2.2 Google OAuth → T2.3 dev login / chooseRole → T2.4 web sign-in, welcome, account |
+| **Blocked on owner** | Nothing (accounts are needed only for the live deploy; local dev and CI run without keys) |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
 and append one line to the hand-off log at the bottom at the end of every session or milestone.
@@ -42,23 +42,29 @@ built in parallel against the frozen contract.
 - **Checkpoint M0:** owner can start creating accounts while M1 proceeds.
 
 ### M1 — Foundation (sequential; sets the conventions everything else copies)
-- [ ] T1.1 Repo restructure: `git rm` committed `dist/` and old apps, root workspaces `package.json`, `.gitignore`, `.editorconfig`, Prettier, base `tsconfig`, ESLint flat config.
+- [x] T1.1 `0444991` Repo restructure: `git rm` committed `dist/` and old apps, root workspaces `package.json`, `.gitignore`, `.editorconfig`, Prettier, base `tsconfig`, ESLint flat config.
   *Accept:* `npm install`, `npm run lint`, `npm run typecheck` pass. *Verify:* run them.
-- [ ] T1.2 `docker-compose.yml` (pgvector + Redis), Zod env config, pino logger, `env:check`.
+- [x] T1.2 `2cd48f9` `docker-compose.yml` (pgvector + Redis), Zod env config, pino logger, `env:check`.
   *Accept:* `docker compose up -d db redis` healthy; server refuses to boot on invalid env / live Stripe key (unit test).
-- [ ] T1.3 DB: pool, Kysely types, migration 0001 (all tables, constraints, indexes), migrate script, per-test-file database harness.
+- [x] T1.3 `f24f36e` DB: pool, Kysely types, migration 0001 (all tables, constraints, indexes), migrate script, per-test-file database harness.
   *Accept:* migration applies on a clean DB; integration test proves the exclusion constraint rejects overlapping active bookings.
-- [ ] T1.4 Server skeleton: `createApp`, helmet/CSP, trust proxy, health, error handler, Yoga at `/api/graphql` with the full SDL, scalars, `@auth`/`@public` directive transformer + coverage test, GraphQL hardening plugins, CSRF prevention, codegen (server + web).
+- [x] T1.4 `0798e05` `c7999be` Server skeleton: `createApp`, security headers/CSP (one module, no helmet), trust proxy, health, error handler, Yoga at `/api/graphql` with the full SDL, scalars, `@auth`/`@public` directive transformer + coverage test, GraphQL hardening plugins, CSRF prevention, codegen (server + web).
   *Accept:* `GET /api/health` 200; `{ me }` → null; directive-coverage test fails if a root field lacks a policy.
-- [ ] T1.5 Redis: client, Lua sliding-window limiter with in-memory fallback, JSON cache helpers.
+- [x] T1.5 `8fdd920` Redis: client, Lua sliding-window limiter with in-memory fallback, JSON cache helpers.
   *Accept:* unit + integration tests for window math, atomicity under concurrency, fallback when Redis is down.
-- [ ] T1.6 `packages/shared`: landmarks, limits, listing-input schema, search-filter schema + strict JSON schema for the model.
+- [x] T1.6 `f18c82e` `packages/shared`: landmarks, limits, listing-input schema, search-filter schema + strict JSON schema for the model.
   *Accept:* unit test proves the JSON schema and Zod schema agree on fields, enums and bounds.
-- [ ] T1.7 Web skeleton: Vite/React/Router/Query, typed GraphQL fetcher, tokens + fonts, layout (demo banner, header, footer), primitives (Button, Field, Select, Checkbox, Skeleton, EmptyState, ErrorState), 404 + route error.
-  *Accept:* shell renders; DevTools screenshots at 375 px and 1280 px reviewed and fixed.
-- [ ] T1.8 CI: lint, typecheck, codegen drift check, unit, integration (service containers), build, `npm audit`, gitleaks.
+- [x] T1.7 `63e25e1` `24c81bb` `0fc18fa` Web skeleton: Vite/React/Router/Query, typed GraphQL fetcher, tokens + fonts, layout (demo banner, header, footer), primitives (Button, Skeleton, ErrorState), Home (neighbourhood distances from the API) and About pages, 404 + route error. Field/Select/Checkbox/EmptyState move to the first screens that use them (T2.4, T3.4, T4.5).
+  *Accept:* shell renders; DevTools screenshots at 320, 375 and 1280 px reviewed and fixed.
+- [x] T1.8 `9c790f1` `7739bac` `ce3f906` `b66c474` CI: lint, typecheck, format, codegen drift check, unit, integration (service containers), build + Vercel output, `npm audit` + signatures, gitleaks (full history). Also `scripts/build-vercel.mjs` + `vercel.json`.
   *Accept:* green run on GitHub.
 - **Checkpoint M1:** all checks green locally and in CI → push.
+
+Notes carried forward from M1:
+- startCheckout must `SELECT … FOR UPDATE` the listing row before inserting (unserialized inserts into the exclusion constraint can deadlock; proven in `booking-constraints.int.test.ts`).
+- Docker image (T6.5) needs Express to serve `apps/web/dist` with the same security headers and the SPA fallback that `scripts/build-vercel.mjs` writes for Vercel.
+- Web bundle is ~460 kB (142 kB gzip) on one route; add route-level `lazy()` for the listing (Leaflet) and landlord pages in M3 and re-check in T6.4. The server bundle is ~5.5 MB unminified; try `minify` + `keepNames` if cold starts look slow.
+- Vitest must run from an upper-case drive path on Windows (`C:\…`); a lower-case `c:` cwd loads modules twice.
 
 ### M2 — Auth and RBAC (vertical slice)
 - [ ] T2.1 Sessions: create/lookup/slide/revoke, hashed tokens, cookie helpers, user in GraphQL context.
@@ -129,3 +135,4 @@ built in parallel against the frozen contract.
   - Vercel: Node helpers on by default (`NODEJS_HELPERS=0` opt-out); we use Build Output API v3 with `shouldAddHelpers: false`. Node 22/24/26 available; `engines` selects.
   - is-a.dev: `domains/<name>.json` + `_vercel.<name>.json` TXT; site must be live; PR text must not be AI-generated.
   - Neon free: 1 GB + 100 CU-h per project; Upstash free: 256 MB, 500K cmds/month, TCP OK.
+- 2026-11-29 — M1 complete (T1.1–T1.8). Decisions made while building, now reflected in SPEC: SDL lives in `typedefs.ts` (generated `schema.graphql` for review); one security-headers module instead of helmet, shared with the Vercel route config; Vercel entry is `apps/server/src/vercel.ts` bundled by esbuild into `.vercel/output/functions/api.func`; no `pgcrypto`; one pending hold per tenant (partial unique index); global AI budget is a 24 h sliding window in the limiter; ESLint 10 with `eslint-plugin-jsx-a11y-x`; `minimatch` forced to 11.0.9 inside dev tooling (GHSA-g3hv-75wg-m249) so `npm audit` is clean. Visual QA in Chrome at 320/375/1280 px found and fixed: page-wide horizontal scroll at 320 px (grid min-content), misaligned table baselines, footer stretching to fill the viewport, StrictMode moving focus on first load (now covered by a test), skeleton overflow at phone width.
