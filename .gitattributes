@@ -1,0 +1,11 @@
+# Normalize line endings so shell scripts, SQL and snapshots behave the same on Windows, CI and Docker.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

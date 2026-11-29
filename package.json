@@ -1,0 +1,61 @@
+{
+  "name": "waterloo-rentals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo rental marketplace for Waterloo, Ontario: React/TypeScript, typed GraphQL, PostgreSQL + pgvector, Redis, Stripe Checkout and OpenAI function calling.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm run dev -w @wr/server\" \"npm run dev -w @wr/web\"",
+    "dev:offline": "concurrently -k -n fakes,server,web -c gray,blue,magenta \"npm run fakes -w @wr/e2e\" \"npm run dev:offline -w @wr/server\" \"npm run dev -w @wr/web\"",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:check": "npm run codegen && git diff --exit-code -- apps/server/schema.graphql apps/server/src/graphql/generated apps/web/src/gql",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run --project unit --project web",
+    "test:watch": "vitest --project unit --project web",
+    "test:integration": "vitest run --project integration",
+    "test:coverage": "vitest run --project unit --project integration --coverage",
+    "test:e2e": "npm run test -w @wr/e2e",
+    "build": "npm run build -w @wr/web && npm run build -w @wr/server",
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "start": "npm run start -w @wr/server",
+    "db:migrate": "npm run db:migrate -w @wr/server",
+    "db:seed": "npm run db:seed -w @wr/server",
+    "env:check": "node scripts/env-check.mjs",
+    "smoke:openai": "npm run smoke:openai -w @wr/server",
+    "smoke:stripe": "npm run smoke:stripe -w @wr/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
+    "@graphql-codegen/schema-ast": "7.0.0",
+    "@graphql-codegen/typescript": "7.0.1",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "concurrently": "10.0.7",
+    "eslint": "10.16.0",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.14.0",
+    "graphql": "16.15.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
