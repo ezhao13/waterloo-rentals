@@ -59,7 +59,13 @@ export default defineConfig(
   },
   {
     // CLIs and scripts print to stdout by design.
-    files: ['scripts/**', 'apps/server/scripts/**', 'apps/server/src/**/*-cli.ts', 'e2e/fakes/**'],
+    files: [
+      'scripts/**',
+      'apps/server/scripts/**',
+      'apps/server/build.mjs',
+      'apps/server/src/**/*-cli.ts',
+      'e2e/fakes/**',
+    ],
     rules: { 'no-console': 'off' },
   },
   {
