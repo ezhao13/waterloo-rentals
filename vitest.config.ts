@@ -1,9 +1,18 @@
 import { defineConfig } from 'vitest/config';
 
+/**
+ * graphql ships ESM (`module`) and CJS (`main`) builds without an exports map.
+ * Node (tsx, the esbuild bundle) always loads the CJS build, but Vite would hand
+ * our source the ESM one while Yoga and graphql-tools load CJS, and two copies
+ * break `instanceof GraphQLError`. Pin tests to the build production uses.
+ */
+const serverResolve = { alias: [{ find: /^graphql$/, replacement: 'graphql/index.js' }] };
+
 export default defineConfig({
   test: {
     projects: [
       {
+        resolve: serverResolve,
         test: {
           name: 'unit',
           environment: 'node',
@@ -17,6 +26,7 @@ export default defineConfig({
       // React component tests: config (jsdom, React plugin) lives with the app.
       'apps/web',
       {
+        resolve: serverResolve,
         test: {
           name: 'integration',
           environment: 'node',

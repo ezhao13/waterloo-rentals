@@ -1,0 +1,338 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"""
+Requires a signed-in user. With `requires`, the user must also hold one of the roles.
+"""
+directive @auth(requires: [Role!]) on FIELD_DEFINITION
+
+"""Readable without signing in."""
+directive @public on FIELD_DEFINITION
+
+"""Derived from bookings that overlap the listing's lease term."""
+enum Availability {
+  AVAILABLE
+  """A tenant is paying the deposit right now."""
+  ON_HOLD
+  RESERVED
+}
+
+type Booking {
+  cancelledAt: DateTime
+  confirmedAt: DateTime
+  createdAt: DateTime!
+  currency: String!
+  depositCents: Int!
+  holdExpiresAt: DateTime!
+  id: ID!
+  listing: Listing!
+  moveIn: Date!
+  """Exclusive."""
+  moveOut: Date!
+  refundedAt: DateTime
+  status: BookingStatus!
+  tenant: BookingParty!
+}
+
+"""What a landlord or tenant sees about the other party of a booking."""
+type BookingParty {
+  id: ID!
+  name: String!
+}
+
+enum BookingStatus {
+  CANCELLED
+  CONFIRMED
+  EXPIRED
+  PENDING_PAYMENT
+  REFUNDED
+}
+
+type CheckoutSession {
+  booking: Booking!
+  """Stripe-hosted Checkout page (test mode)."""
+  url: String!
+}
+
+"""Calendar date, YYYY-MM-DD (no time zone)."""
+scalar Date
+
+"""Instant in time, ISO-8601 with offset."""
+scalar DateTime
+
+type GeoPoint {
+  lat: Float!
+  lng: Float!
+}
+
+"""Public view of a listing's owner."""
+type Landlord {
+  avatarUrl: String
+  id: ID!
+  name: String!
+}
+
+type LandmarkDistance {
+  """Straight-line distance."""
+  km: Float!
+  landmark: LandmarkInfo!
+  walkMinutes: Int!
+}
+
+enum LandmarkId {
+  CONESTOGA_DOON
+  DOWNTOWN_KITCHENER
+  LAURIER
+  UPTOWN_WATERLOO
+  UWATERLOO
+}
+
+type LandmarkInfo {
+  id: LandmarkId!
+  location: GeoPoint!
+  name: String!
+  shortName: String!
+}
+
+enum Laundry {
+  IN_BUILDING
+  IN_UNIT
+  NONE
+}
+
+type Listing {
+  availability: Availability!
+  """First day of the lease term."""
+  availableFrom: Date!
+  """Day after the lease term ends (exclusive)."""
+  availableUntil: Date!
+  bathrooms: Float!
+  """
+  0 means studio. For a private room, the bedroom count of the whole unit.
+  """
+  bedrooms: Int!
+  createdAt: DateTime!
+  depositCents: Int!
+  description: String!
+  distances: [LandmarkDistance!]!
+  furnished: Boolean!
+  id: ID!
+  """True when the signed-in user owns this listing."""
+  isMine: Boolean!
+  landlord: Landlord!
+  laundry: Laundry!
+  leaseMonths: Int!
+  """Approximate point inside the neighbourhood."""
+  location: GeoPoint!
+  neighbourhood: Neighbourhood!
+  parking: Boolean!
+  petsAllowed: Boolean!
+  propertyKind: PropertyKind!
+  publishedAt: DateTime
+  rentCents: Int!
+  status: ListingStatus!
+  """Approximate street, never a unit address."""
+  street: String!
+  title: String!
+  type: ListingType!
+  updatedAt: DateTime!
+  utilitiesIncluded: Boolean!
+}
+
+type ListingConnection {
+  edges: [ListingEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ListingEdge {
+  cursor: String!
+  node: Listing!
+}
+
+input ListingInput {
+  availableFrom: Date!
+  bathrooms: Float!
+  bedrooms: Int!
+  depositCents: Int!
+  description: String!
+  furnished: Boolean!
+  laundry: Laundry!
+  leaseMonths: Int!
+  neighbourhood: ID!
+  parking: Boolean!
+  petsAllowed: Boolean!
+  propertyKind: PropertyKind!
+  rentCents: Int!
+  street: String!
+  title: String!
+  type: ListingType!
+  utilitiesIncluded: Boolean!
+}
+
+enum ListingStatus {
+  ARCHIVED
+  DRAFT
+  PUBLISHED
+}
+
+enum ListingType {
+  ENTIRE_PLACE
+  PRIVATE_ROOM
+}
+
+type Mutation {
+  """Cancels a booking that is still waiting for payment."""
+  cancelBooking(id: ID!): Booking! @auth(requires: [TENANT])
+  """One-time choice after first sign-in."""
+  chooseRole(role: Role!): Viewer! @auth
+  createListing(input: ListingInput!): Listing! @auth(requires: [LANDLORD])
+  setListingStatus(id: ID!, status: ListingStatus!): Listing! @auth(requires: [LANDLORD])
+  signOut: Boolean! @auth
+  """
+  Places a hold on the listing's term and returns a Stripe Checkout URL for the deposit.
+  """
+  startCheckout(listingId: ID!): CheckoutSession! @auth(requires: [TENANT])
+  updateListing(id: ID!, input: ListingInput!): Listing! @auth(requires: [LANDLORD])
+}
+
+type Neighbourhood {
+  city: String!
+  id: ID!
+  name: String!
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+enum PropertyKind {
+  APARTMENT
+  BASEMENT
+  CONDO
+  HOUSE
+  TOWNHOUSE
+}
+
+type Query {
+  """Visible to the booking's tenant and to the listing's landlord."""
+  booking(id: ID!): Booking @auth
+  """
+  Bookings on the signed-in landlord's listings, optionally for one listing.
+  """
+  landlordBookings(listingId: ID): [Booking!]! @auth(requires: [LANDLORD])
+  landmarks: [LandmarkInfo!]! @public
+  """
+  Published listings for everyone; drafts and archived listings for their owner.
+  """
+  listing(id: ID!): Listing @public
+  listings(after: String, filters: SearchFiltersInput, first: Int): ListingConnection! @public
+  me: Viewer @public
+  myBookings: [Booking!]! @auth(requires: [TENANT])
+  myListings: [Listing!]! @auth(requires: [LANDLORD])
+  neighbourhoods: [Neighbourhood!]! @public
+  """
+  Natural-language search. With `query`, the model turns it into filters (rate limited);
+  with only `filters` (e.g. after the user removes a token), no model call is made.
+  """
+  search(filters: SearchFiltersInput, query: String): SearchResult! @public
+}
+
+enum Role {
+  LANDLORD
+  TENANT
+}
+
+"""The filters the server actually ran. Null fields were not constrained."""
+type SearchFilters {
+  furnished: Boolean
+  inUnitLaundry: Boolean
+  leaseMonths: Int
+  maxBedrooms: Int
+  maxDistanceKm: Float
+  maxRentCents: Int
+  minBathrooms: Float
+  minBedrooms: Int
+  minRentCents: Int
+  moveInFrom: Date
+  moveInTo: Date
+  near: LandmarkId
+  parking: Boolean
+  petsAllowed: Boolean
+  semanticQuery: String
+  sort: SearchSort
+  type: ListingType
+  utilitiesIncluded: Boolean
+}
+
+input SearchFiltersInput {
+  furnished: Boolean
+  inUnitLaundry: Boolean
+  leaseMonths: Int
+  maxBedrooms: Int
+  maxDistanceKm: Float
+  maxRentCents: Int
+  minBathrooms: Float
+  minBedrooms: Int
+  minRentCents: Int
+  moveInFrom: Date
+  moveInTo: Date
+  near: LandmarkId
+  parking: Boolean
+  petsAllowed: Boolean
+  semanticQuery: String
+  sort: SearchSort
+  type: ListingType
+  utilitiesIncluded: Boolean
+}
+
+type SearchHit {
+  """Distance to the landmark in the filters, when there is one."""
+  distanceKm: Float
+  listing: Listing!
+  """Cosine similarity to the semantic part of the query (AI mode only)."""
+  similarity: Float
+}
+
+enum SearchMode {
+  """
+  Filters were extracted from the query by the model and results ranked by semantic similarity.
+  """
+  AI
+  """
+  The model was unavailable or skipped; filters came from the form and keywords.
+  """
+  KEYWORD
+}
+
+type SearchResult {
+  cached: Boolean!
+  filters: SearchFilters!
+  hits: [SearchHit!]!
+  mode: SearchMode!
+  """Shown to the user, e.g. why search fell back to keyword mode."""
+  notice: String
+  tookMs: Int!
+}
+
+enum SearchSort {
+  DISTANCE
+  NEWEST
+  PRICE_ASC
+  PRICE_DESC
+  RELEVANCE
+}
+
+"""The signed-in user. The only type that exposes an email address."""
+type Viewer {
+  avatarUrl: String
+  email: String!
+  id: ID!
+  """Created by the passwordless demo sign-in (local and E2E only)."""
+  isDemo: Boolean!
+  name: String!
+  """Null until the user picks tenant or landlord."""
+  role: Role
+}
