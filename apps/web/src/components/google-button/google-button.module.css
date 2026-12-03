@@ -1,0 +1,40 @@
+/*
+ * Google's light-theme sign-in button (developers.google.com/identity/branding-guidelines):
+ * fill #FFFFFF, 1px #747775 inside stroke, text #1F1F1F, 12px before the G, 10px after it,
+ * 12px after the text. These are Google's brand values, so they stay out of the site tokens.
+ * Google Sans isn't loaded on this site; the UI face is used at the specified 14/20.
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow var(--duration) ease;
+}
+
+/* Material's state layer: an 8% #303030 overlay on hover, 12% while pressed. */
+.button:hover {
+  box-shadow: inset 0 0 0 100vmax rgb(48 48 48 / 0.08);
+  color: #1f1f1f;
+}
+
+.button:active {
+  box-shadow: inset 0 0 0 100vmax rgb(48 48 48 / 0.12);
+}
+
+.mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}

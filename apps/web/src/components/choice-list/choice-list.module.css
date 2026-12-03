@@ -1,0 +1,86 @@
+.group {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/*
+ * A floated legend is laid out like any other child, so the group's grid gap applies below
+ * it (a rendered legend sits in the fieldset's border instead). It still names the group.
+ */
+.legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.error {
+  color: var(--brick);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.list > li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-3);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) ease,
+    border-color var(--duration) ease;
+}
+
+.choice:hover {
+  background: var(--paper-raised);
+}
+
+/* The selected row is marked by more than colour: the filled radio and a heavier rule. */
+.choice:has(.radio:checked) {
+  border-left-color: var(--brick);
+  background: var(--paper-raised);
+}
+
+.radio {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--brick);
+  /* Sits on the first line of the label, whatever its size. */
+  transform: translateY(0.2em);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.description {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+}
