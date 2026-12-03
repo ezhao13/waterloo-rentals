@@ -136,7 +136,7 @@ Extensions: `vector`, `btree_gist`, `citext` (`gen_random_uuid()` is built into 
 
 * **users** `id uuid pk`, `google_sub text unique null` (null for seeded demo landlords), `email citext unique`, `name`, `avatar_url`, `role user_role null` (`TENANT|LANDLORD`, null until onboarding), `is_demo bool`, timestamps.
 * **sessions** `id text pk` (= SHA-256 of the cookie token; the raw token is never stored), `user_id → users`, `expires_at`, `created_at`, `last_seen_at`. 30-day sliding expiry.
-* **listings** `id uuid pk`, `landlord_id → users`, `title` (8–120), `description` (40–4000), `listing_type` (`ENTIRE_PLACE|PRIVATE_ROOM`), `property_kind` (`APARTMENT|HOUSE|TOWNHOUSE|CONDO|BASEMENT`), `bedrooms` 0–8 (0 = studio; for PRIVATE_ROOM it is the unit's bedroom count), `bathrooms numeric(3,1)` 0.5–6, `rent_cents` 20 000–1 000 000, `deposit_cents` 5 000–200 000, `available_from date`, `lease_months` ∈ {4, 8, 12}, `furnished`, `pets_allowed`, `utilities_included`, `parking` (bool), `laundry` (`IN_UNIT|IN_BUILDING|NONE`), `neighbourhood`, `street` (approximate, e.g. "Lester St near Columbia St W"), `lat`/`lng` (bounded to Waterloo Region, already jittered), `status` (`DRAFT|PUBLISHED|ARCHIVED`), `embedding vector(1536) null`, `embedding_model`, `embedding_hash` (hash of the embedded text → re-embed only on change), `search_tsv tsvector` generated (keyword fallback), timestamps. Indexes: status, landlord, HNSW `vector_cosine_ops` on embedding, GIN on `search_tsv`.
+* **listings** `id uuid pk`, `landlord_id → users`, `title` (8–120), `description` (40–4000), `listing_type` (`ENTIRE_PLACE|PRIVATE_ROOM`), `property_kind` (`APARTMENT|HOUSE|TOWNHOUSE|CONDO|BASEMENT`), `bedrooms` 0–8 (0 = studio; for PRIVATE_ROOM it is the unit's bedroom count), `bathrooms numeric(3,1)` 0.5–6, `rent_cents` 20 000–1 000 000, `deposit_cents` 5 000–200 000, `available_from date`, `lease_months` ∈ {4, 8, 12}, `furnished`, `pets_allowed`, `utilities_included`, `parking` (bool), `laundry` (`IN_UNIT|IN_BUILDING|NONE`), `neighbourhood`, `street` (approximate, e.g. "Lester St near Columbia St W"), `lat`/`lng` (bounded to Waterloo Region, already jittered), `status` (`DRAFT|PUBLISHED|ARCHIVED`), `embedding vector(1536) null`, `embedding_model`, `embedding_hash` (hash of the embedded text → re-embed only on change), `search_tsv tsvector` generated (keyword fallback), `published_at` (required while PUBLISHED, by CHECK), timestamps. Indexes: status, landlord, HNSW `vector_cosine_ops` on embedding, GIN on `search_tsv`.
 * **bookings** `id uuid pk`, `listing_id → listings`, `tenant_id → users`, `move_in date`, `move_out date` (exclusive), `status` (`PENDING_PAYMENT|CONFIRMED|EXPIRED|CANCELLED|REFUNDED`), `deposit_cents`, `currency` (`cad`), `hold_expires_at`, `stripe_checkout_session_id unique`, `stripe_checkout_url`, `stripe_payment_intent_id unique`, `confirmed_at`, `cancelled_at`, `refunded_at`, timestamps. A partial unique index allows each tenant **one** `PENDING_PAYMENT` booking at a time.
   **Constraint:** `EXCLUDE USING gist (listing_id WITH =, daterange(move_in, move_out, '[)') WITH &&) WHERE (status IN ('PENDING_PAYMENT','CONFIRMED'))` — the database itself rejects any second active booking that overlaps (SQLSTATE `23P01`).
 * **stripe_events** `id text pk` (Stripe `evt_…`), `type`, `stripe_created_at`, `processed_at`. Inserted in the same transaction as the booking transition it causes.
@@ -180,6 +180,9 @@ type Mutation {
 * `chooseRole` sets the role the first time and also switches it later: it's a demo, so trying the other side is a feature. Changing role doesn't touch existing listings or bookings.
 * `Neighbourhood { id, name, city, centre, distances }` and `Listing.distances` share one `LandmarkDistance { landmark, km, walkMinutes }` shape, nearest first.
 * `ListingConnection` is cursor-paginated (`edges`, `pageInfo`) without a total count, which would cost a second scan per page.
+* `listing(id)` shows a published listing to anyone, and a draft or archived one only to its owner (by ownership, whatever their current role). An unknown or malformed id gives `null`, not an error.
+* `listings` lists published listings only, 1–50 per page (default 20). Sorts: `NEWEST` (the default, and what `RELEVANCE` means here), `PRICE_ASC`, `PRICE_DESC`, `DISTANCE` (needs `near`). Its `semanticQuery` is a keyword match; ranking by meaning is `search`'s job. A cursor works only with the sort it came from; anything else is `BAD_USER_INPUT` on `after`.
+* Listing writes: `createListing` makes a `DRAFT` and places the pin from the neighbourhood (landlords never enter coordinates); `setListingStatus` stamps `publishedAt` on entering `PUBLISHED`. Writing to someone else's listing gives `NOT_FOUND` if the caller can't see it, `FORBIDDEN` if it is published.
 * Errors use `extensions.code`: `UNAUTHENTICATED`, `FORBIDDEN`, `BAD_USER_INPUT`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED` (+ `retryAfterSeconds`), `INTERNAL_SERVER_ERROR` (masked).
 * Money is integer **cents** everywhere in the API. Dates are `Date` (`YYYY-MM-DD`) and `DateTime` (ISO-8601) custom scalars.
 
@@ -203,7 +206,7 @@ query (≤ 200 chars) ─► normalize ─► Redis parse-cache? ──hit──
    Kysely → parameterized SQL: hard filters in WHERE, haversine distance to the
    chosen landmark as a bound expression, ORDER BY embedding <=> $vector
                                     ▼
-             Redis result cache (key includes listings-version counter)
+             Redis result cache (key includes the listings version counter)
 ```
 
 * **Model call:** `responses.create({ model, instructions, input, tools: [{ type: 'function', name: 'set_listing_filters', strict: true, parameters }], tool_choice: { type: 'function', name: 'set_listing_filters' }, parallel_tool_calls: false, reasoning: { effort }, store: false })`; the arguments are read from the `function_call` output item. Strict schemas do not support `minLength`/`maxLength`, so string bounds live in Zod only.
@@ -220,7 +223,7 @@ query (≤ 200 chars) ─► normalize ─► Redis parse-cache? ──hit──
 | `parse:v1:{sha256(normalized query)}` | validated filters JSON | 24 h |
 | `emb:v1:{model}:{sha256(text)}` | embedding (base64 float32) | 30 days |
 | `search:v1:{listingsVersion}:{sha256(filters+embedding key)}` | ranked ids + scores | 120 s |
-| `listings-version` | integer, `INCR` on any listing/booking change | none |
+| `version:listings` | integer, `INCR` on any listing/booking change | none |
 | `rl:{bucket}:{identity}` | sorted set of request timestamps (sliding window log, Lua, atomic, scored by Redis `TIME`) | window |
 
 Every key carries the `REDIS_KEY_PREFIX` (default `wr:`). The global AI budget is the same limiter with
