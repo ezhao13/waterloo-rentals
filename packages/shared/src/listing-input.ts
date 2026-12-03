@@ -35,7 +35,7 @@ export const ListingInputSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['depositCents'],
-        message: "A deposit can't be more than one month's rent",
+        message: 'A deposit can’t be more than one month’s rent',
       });
     }
     if (v.type === 'PRIVATE_ROOM' && v.bedrooms < 1) {
