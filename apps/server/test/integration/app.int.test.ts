@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { GRAPHQL_LIMITS } from '../../src/graphql/yoga.js';
+import { CSRF_HEADER, GRAPHQL_LIMITS } from '../../src/graphql/yoga.js';
 import { createTestApp, gqlBody, type TestApp } from '../helpers/test-app.js';
 
 let app: TestApp;
@@ -49,6 +49,39 @@ describe('HTTP shell', () => {
       .send('{"query": ')
       .expect(400);
     expect(res.body).toEqual({ error: 'bad_request' });
+  });
+
+  it('accepts only JSON request bodies on the GraphQL endpoint', async () => {
+    // Yoga would parse these itself, without the 64 kB limit above.
+    const bodies: [string, string][] = [
+      ['application/graphql+json', JSON.stringify({ query: '{ landmarks { id } }' })],
+      ['application/graphql', '{ landmarks { id } }'],
+      ['multipart/form-data; boundary=wr', '--wr\r\n\r\n{}\r\n--wr--'],
+      ['text/plain', JSON.stringify({ query: '{ landmarks { id } }' })],
+    ];
+    for (const [type, body] of bodies) {
+      const res = await app.request
+        .post('/api/graphql')
+        .set('Content-Type', type)
+        .set(CSRF_HEADER, '1')
+        .send(body);
+      expect(res.status, type).toBe(415);
+      expect(res.body, type).toEqual({ error: 'unsupported_media_type' });
+    }
+  });
+
+  it('grants other origins no CORS access', async () => {
+    const preflight = await app.request
+      .options('/api/graphql')
+      .set('Origin', 'https://evil.example')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', `content-type,${CSRF_HEADER}`);
+    const res = await app.graphql('{ me { id } }').set('Origin', 'https://evil.example');
+    for (const headers of [preflight.headers, res.headers]) {
+      expect(headers['access-control-allow-origin']).toBeUndefined();
+      expect(headers['access-control-allow-credentials']).toBeUndefined();
+      expect(headers['access-control-allow-headers']).toBeUndefined();
+    }
   });
 });
 
@@ -113,7 +146,7 @@ describe('GraphQL endpoint', () => {
       .post('/api/graphql')
       .set('Content-Type', 'application/x-www-form-urlencoded')
       .send(`query=${query}`)
-      .expect((res) => expect([400, 403, 415]).toContain(res.status));
+      .expect(415);
   });
 
   it('enforces the alias limit', async () => {

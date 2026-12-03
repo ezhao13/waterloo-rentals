@@ -1,7 +1,7 @@
 import express, { type Express, type RequestHandler } from 'express';
 
 import type { AppDeps } from './deps.js';
-import { createGraphQLHandler, GRAPHQL_PATH } from './graphql/yoga.js';
+import { createGraphQLHandler, GRAPHQL_BODY_LIMIT_BYTES, GRAPHQL_PATH } from './graphql/yoga.js';
 import { health } from './http/health.js';
 import {
   apiNotFound,
@@ -10,6 +10,7 @@ import {
   identifyClient,
   rateLimit,
   requestLogger,
+  requireJsonBody,
 } from './http/middleware.js';
 
 /**
@@ -44,7 +45,8 @@ export function createApp(deps: AppDeps): Express {
       limit: config.rateLimits.graphqlPerMinute,
       windowMs: 60_000,
     }),
-    express.json({ limit: '64kb' }),
+    requireJsonBody,
+    express.json({ limit: GRAPHQL_BODY_LIMIT_BYTES }),
     graphql,
   );
 
