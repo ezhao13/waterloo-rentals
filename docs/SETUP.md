@@ -78,7 +78,7 @@ is Washington, D.C. (`iad1`), right next to it, which keeps database and Redis r
    - toggle **Connection pooling OFF** → copy → `DATABASE_URL_UNPOOLED` (used for migrations and seeding).
    Keep `sslmode=require` in both strings.
 4. You don't need to enable pgvector by hand; migration `0001` runs `CREATE EXTENSION IF NOT EXISTS vector` (and `btree_gist`, `citext`).
-5. Production setup (DEPLOY.md) runs `npm run db:migrate && npm run db:seed` once against Neon from your machine.
+5. Production setup (DEPLOY.md) runs `npm run db:migrate && npm run db:seed` once against Neon from your machine. Run `npm run db:seed` again each term to move the demo lease dates forward; it updates the same rows.
 
 ## 5. Upstash (Redis)
 
