@@ -33,6 +33,7 @@
     "start": "npm run start -w @wr/server",
     "db:migrate": "npm run db:migrate -w @wr/server",
     "db:seed": "npm run db:seed -w @wr/server",
+    "db:embed": "npm run db:embed -w @wr/server",
     "env:check": "npm run env:check -w @wr/server --",
     "smoke:openai": "npm run smoke:openai -w @wr/server",
     "smoke:stripe": "npm run smoke:stripe -w @wr/server"

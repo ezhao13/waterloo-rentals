@@ -70,7 +70,9 @@ All commands run from the repository root.
 npm install                      # install all workspaces
 docker compose up -d db redis    # local Postgres+pgvector and Redis
 npm run db:migrate               # apply SQL migrations (DATABASE_URL)
-npm run db:seed                  # demo landlords + ~50 Waterloo listings (+ embeddings if OPENAI_API_KEY set)
+npm run db:seed                  # demo landlords + ~50 Waterloo listings (+ embeddings if OPENAI_API_KEY set);
+                                 # re-runnable: updates in place and moves lease terms to the next starts
+npm run db:embed                 # embed listings whose text or model changed (needs OPENAI_API_KEY)
 npm run dev                      # web (Vite :5173) + server (:4000) with /api proxied
 npm run dev:offline              # same, but OpenAI and Stripe are replaced by local fakes (no keys needed)
 npm run codegen                  # regenerate GraphQL types (server + web)
