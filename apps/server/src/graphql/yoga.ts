@@ -19,6 +19,9 @@ export const CSRF_HEADER = 'x-wr-csrf';
 /** Query-shape limits. The deepest real query is ~7 levels; these are headroom only. */
 export const GRAPHQL_LIMITS = { depth: 8, aliases: 15, tokens: 2_000, cost: 5_000 } as const;
 
+/** Request bodies are JSON (app.ts turns away anything else) and at most this size. */
+export const GRAPHQL_BODY_LIMIT_BYTES = 64 * 1024;
+
 interface ServerContext {
   req: Request;
   res: Response;
@@ -67,6 +70,12 @@ export function createGraphQLHandler(deps: AppDeps) {
   return createYoga<ServerContext, GraphQLContext>({
     schema: buildSchema(),
     graphqlEndpoint: GRAPHQL_PATH,
+    // The web app is served from the same origin. Yoga's default CORS would grant any
+    // origin a credentialed preflight, which is what the CSRF header relies on being refused.
+    cors: false,
+    // Bodies arrive parsed by express.json; these hold if Yoga ever reads one itself.
+    maxRequestBodySize: GRAPHQL_BODY_LIMIT_BYTES,
+    multipart: false,
     graphiql: config.env === 'development',
     landingPage: false,
     logging: false,

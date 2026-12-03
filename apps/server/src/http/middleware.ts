@@ -82,6 +82,19 @@ export function rateLimit(deps: AppDeps, rule: RateLimitRule): RequestHandler {
   };
 }
 
+/**
+ * POST bodies must be JSON, the only kind the web app sends. Anything else would reach
+ * Yoga's own body parsers, which have none of express.json's size limit, and some
+ * types (application/graphql, forms) are ones a browser can send cross-site.
+ */
+export const requireJsonBody: RequestHandler = (req, res, next) => {
+  if (req.method !== 'POST' || req.is('application/json')) {
+    next();
+    return;
+  }
+  res.status(415).json({ error: 'unsupported_media_type' });
+};
+
 export const apiNotFound: RequestHandler = (_req, res) => {
   res.status(404).json({ error: 'not_found' });
 };
