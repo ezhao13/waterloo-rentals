@@ -101,8 +101,8 @@ export function AboutPage() {
         </ol>
       </section>
 
-      <section className={styles.section} aria-labelledby="account-heading">
-        <h2 id="account-heading">Signing in</h2>
+      <section className={styles.section} aria-labelledby="signing-in">
+        <h2 id="signing-in">Signing in</h2>
         <p>
           You sign in with Google. The site keeps your name, email address and profile photo to show
           who you are and to attach bookings to your account. The first time, you choose whether
