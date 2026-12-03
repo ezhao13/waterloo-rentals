@@ -1,6 +1,7 @@
 import express, { type Express, type RequestHandler } from 'express';
 
 import { loadSession } from './auth/middleware.js';
+import { AUTH_MOUNT, createAuthRouter } from './auth/routes.js';
 import type { AppDeps } from './deps.js';
 import { createGraphQLHandler, GRAPHQL_BODY_LIMIT_BYTES, GRAPHQL_PATH } from './graphql/yoga.js';
 import { health } from './http/health.js';
@@ -38,6 +39,8 @@ export function createApp(deps: AppDeps): Express {
   app.use(identifyClient);
 
   app.get('/api/health', health(deps));
+
+  app.use(AUTH_MOUNT, createAuthRouter(deps));
 
   app.use(
     GRAPHQL_PATH,
