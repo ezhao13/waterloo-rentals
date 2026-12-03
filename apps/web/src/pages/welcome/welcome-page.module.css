@@ -1,0 +1,29 @@
+.page {
+  display: grid;
+  gap: var(--space-10);
+  max-width: 40rem;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.lead {
+  max-width: var(--measure);
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.submit {
+  justify-self: start;
+}

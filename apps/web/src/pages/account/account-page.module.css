@@ -1,0 +1,75 @@
+.page {
+  display: grid;
+  gap: var(--space-10);
+  max-width: 44rem;
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.identity {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.source {
+  max-width: var(--measure);
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/*
+ * A stack spaced with margins rather than a grid gap: an empty grid item still gets a
+ * track and the gap before it, while an empty block with no margin takes no room.
+ */
+.section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.section > * + * {
+  margin-top: var(--space-4);
+}
+
+.section h2 {
+  font-size: var(--text-2xl);
+}
+
+.section p {
+  max-width: var(--measure);
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/*
+ * The live region has to be on the page before its message arrives, or screen readers
+ * may not announce it; while empty it takes no room.
+ */
+.section > .status:empty {
+  margin-top: 0;
+}
