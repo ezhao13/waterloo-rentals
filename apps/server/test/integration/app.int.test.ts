@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CSRF_HEADER, GRAPHQL_LIMITS } from '../../src/graphql/yoga.js';
+import { CSRF_HEADER } from '@wr/shared';
+
+import { GRAPHQL_LIMITS } from '../../src/graphql/yoga.js';
 import { createTestApp, gqlBody, type TestApp } from '../helpers/test-app.js';
 
 let app: TestApp;
@@ -126,18 +128,7 @@ describe('GraphQL endpoint', () => {
     expect(res.body).toEqual({ data: { me: null } });
   });
 
-  it.each([
-    ['myBookings', `{ myBookings { id } }`],
-    ['myListings', `{ myListings { id } }`],
-    ['booking', `{ booking(id: "x") { id } }`],
-    ['signOut', `mutation { signOut }`],
-    ['startCheckout', `mutation { startCheckout(listingId: "x") { url } }`],
-  ])('rejects %s without a session as UNAUTHENTICATED', async (_name, query) => {
-    const body = gqlBody(await app.graphql(query).expect(200));
-    expect(body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
-    // Non-null fields null out `data`; nullable ones come back as null. No data either way.
-    expect(Object.values(body.data ?? {}).every((v) => v === null)).toBe(true);
-  });
+  // Who may call which field, signed in or not, is covered field by field in rbac.int.test.ts.
 
   it('blocks cross-site-able requests that lack the CSRF header', async () => {
     const query = encodeURIComponent('{ landmarks { id } }');

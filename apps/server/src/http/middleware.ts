@@ -49,20 +49,26 @@ export function applySecurityHeaders(deps: AppDeps): RequestHandler {
 }
 
 /**
- * Identity for rate limits. IPs are hashed so raw addresses never reach Redis.
- * The session middleware (auth) replaces it with `user:<id>` for signed-in users.
+ * Identities for rate limits. IPs are hashed so raw addresses never reach Redis.
+ * The session middleware (auth) sets `clientKey` to `user:<id>` for signed-in users.
  */
 export const identifyClient: RequestHandler = (req, _res, next) => {
   const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
-  req.clientKey = `ip:${createHash('sha256').update(`wr-rate-limit:${ip}`).digest('hex').slice(0, 32)}`;
-  req.viewer ??= null;
+  req.ipKey = `ip:${createHash('sha256').update(`wr-rate-limit:${ip}`).digest('hex').slice(0, 32)}`;
+  req.clientKey = req.ipKey;
+  req.viewer = null;
+  req.sessionId = null;
   next();
 };
 
-/** Express-level limiter; responds 429 in the GraphQL error shape. */
+/**
+ * Express-level limiter, keyed by client address because it runs before the
+ * session is loaded (so floods are turned away without touching the database).
+ * Responds 429 in the GraphQL error shape.
+ */
 export function rateLimit(deps: AppDeps, rule: RateLimitRule): RequestHandler {
   return async (req, res, next) => {
-    const result = await deps.limiter.hit(rule, req.clientKey);
+    const result = await deps.limiter.hit(rule, req.ipKey);
     if (result.allowed) {
       next();
       return;

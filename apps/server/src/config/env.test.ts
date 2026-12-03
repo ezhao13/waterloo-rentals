@@ -77,7 +77,11 @@ describe('parseEnv', () => {
   it('accepts a complete production configuration with secure cookies', () => {
     const config = parseEnv(PRODUCTION);
     expect(config.isProduction).toBe(true);
-    expect(config.session).toEqual({ cookieName: '__Host-wr_session', secureCookies: true });
+    expect(config.session).toEqual({
+      cookieName: '__Host-wr_session',
+      oauthCookieName: '__Host-wr_oauth',
+      secureCookies: true,
+    });
     expect(config.appOrigin).toBe('https://waterloo-rentals.is-a.dev');
   });
 

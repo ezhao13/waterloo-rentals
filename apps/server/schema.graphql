@@ -185,7 +185,10 @@ enum ListingType {
 type Mutation {
   """Cancels a booking that is still waiting for payment."""
   cancelBooking(id: ID!): Booking! @auth(requires: [TENANT])
-  """One-time choice after first sign-in."""
+  """
+  Sets the signed-in user's role: chosen after the first sign-in, and switchable later from
+  the account page. Takes effect on the next request.
+  """
   chooseRole(role: Role!): Viewer! @auth
   createListing(input: ListingInput!): Listing! @auth(requires: [LANDLORD])
   setListingStatus(id: ID!, status: ListingStatus!): Listing! @auth(requires: [LANDLORD])
@@ -241,6 +244,7 @@ type Query {
   with only `filters` (e.g. after the user removes a token), no model call is made.
   """
   search(filters: SearchFiltersInput, query: String): SearchResult! @public
+  signInOptions: SignInOptions! @public
 }
 
 enum Role {
@@ -326,6 +330,16 @@ enum SearchSort {
   PRICE_ASC
   PRICE_DESC
   RELEVANCE
+}
+
+"""Which ways of signing in this deployment offers."""
+type SignInOptions {
+  """
+  Passwordless demo sign-in. Local development and E2E tests only; never in production.
+  """
+  devLogin: Boolean!
+  """Google OAuth is configured."""
+  google: Boolean!
 }
 
 """The signed-in user. The only type that exposes an email address."""

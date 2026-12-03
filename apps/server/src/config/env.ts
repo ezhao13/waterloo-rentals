@@ -129,7 +129,7 @@ export interface Config {
   logLevel: LogLevel;
   /** Passwordless demo sign-in. Never true in production or on Vercel. */
   devLoginEnabled: boolean;
-  session: { cookieName: string; secureCookies: boolean };
+  session: { cookieName: string; oauthCookieName: string; secureCookies: boolean };
   database: { url: string; migrationUrl: string };
   redis: { url: string | null; keyPrefix: string };
   google: { clientId: string; clientSecret: string } | null;
@@ -203,6 +203,8 @@ export function parseEnv(source: NodeJS.ProcessEnv): Config {
       // The __Host- prefix makes the browser refuse the cookie unless it is Secure,
       // host-only and Path=/, which rules out subdomain cookie injection.
       cookieName: secureCookies ? '__Host-wr_session' : 'wr_session',
+      // Holds the OAuth state and PKCE verifier for the few minutes a sign-in takes.
+      oauthCookieName: secureCookies ? '__Host-wr_oauth' : 'wr_oauth',
       secureCookies,
     },
     database: {

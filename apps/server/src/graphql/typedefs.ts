@@ -102,6 +102,14 @@ export const typeDefs = /* GraphQL */ `
     isDemo: Boolean!
   }
 
+  "Which ways of signing in this deployment offers."
+  type SignInOptions {
+    "Google OAuth is configured."
+    google: Boolean!
+    "Passwordless demo sign-in. Local development and E2E tests only; never in production."
+    devLogin: Boolean!
+  }
+
   "Public view of a listing's owner."
   type Landlord {
     id: ID!
@@ -301,6 +309,7 @@ export const typeDefs = /* GraphQL */ `
 
   type Query {
     me: Viewer @public
+    signInOptions: SignInOptions! @public
     landmarks: [LandmarkInfo!]! @public
     neighbourhoods: [Neighbourhood!]! @public
     "Published listings for everyone; drafts and archived listings for their owner."
@@ -320,7 +329,10 @@ export const typeDefs = /* GraphQL */ `
   }
 
   type Mutation {
-    "One-time choice after first sign-in."
+    """
+    Sets the signed-in user's role: chosen after the first sign-in, and switchable later from
+    the account page. Takes effect on the next request.
+    """
     chooseRole(role: Role!): Viewer! @auth
     createListing(input: ListingInput!): Listing! @auth(requires: [LANDLORD])
     updateListing(id: ID!, input: ListingInput!): Listing! @auth(requires: [LANDLORD])

@@ -5,7 +5,11 @@ declare global {
     interface Request {
       /** Signed-in user, set by the session middleware (null when signed out). */
       viewer: UserRow | null;
-      /** Rate-limit identity: `user:<id>` or `ip:<hash>`. */
+      /** Id (token hash) of the session behind `viewer`, for sign-out. */
+      sessionId: string | null;
+      /** Rate-limit identity of the client address: `ip:<hash>`. */
+      ipKey: string;
+      /** Rate-limit identity of the caller: `user:<id>` when signed in, else `ipKey`. */
       clientKey: string;
     }
   }

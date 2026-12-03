@@ -9,12 +9,13 @@ import type { Request, Response } from 'express';
 import { GraphQLError } from 'graphql';
 import { createYoga, useErrorHandler, type Plugin } from 'graphql-yoga';
 
+import { CSRF_HEADER } from '@wr/shared';
+
 import type { AppDeps } from '../deps.js';
 import type { GraphQLContext } from './context.js';
 import { buildSchema } from './schema.js';
 
 export const GRAPHQL_PATH = '/api/graphql';
-export const CSRF_HEADER = 'x-wr-csrf';
 
 /** Query-shape limits. The deepest real query is ~7 levels; these are headroom only. */
 export const GRAPHQL_LIMITS = { depth: 8, aliases: 15, tokens: 2_000, cost: 5_000 } as const;
@@ -88,6 +89,7 @@ export function createGraphQLHandler(deps: AppDeps) {
       deps,
       requestId: typeof req.id === 'string' ? req.id : '',
       viewer: req.viewer,
+      sessionId: req.sessionId,
       clientKey: req.clientKey,
     }),
   });
