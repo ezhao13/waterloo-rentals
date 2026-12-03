@@ -1,5 +1,6 @@
 import express, { type Express, type RequestHandler } from 'express';
 
+import { loadSession } from './auth/middleware.js';
 import type { AppDeps } from './deps.js';
 import { createGraphQLHandler, GRAPHQL_BODY_LIMIT_BYTES, GRAPHQL_PATH } from './graphql/yoga.js';
 import { health } from './http/health.js';
@@ -40,12 +41,14 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(
     GRAPHQL_PATH,
+    // Per client address first, so floods never reach the session lookup.
     rateLimit(deps, {
       name: 'graphql',
       limit: config.rateLimits.graphqlPerMinute,
       windowMs: 60_000,
     }),
     requireJsonBody,
+    loadSession(deps),
     express.json({ limit: GRAPHQL_BODY_LIMIT_BYTES }),
     graphql,
   );

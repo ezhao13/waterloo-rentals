@@ -20,7 +20,7 @@ function clientError(code: ErrorCode, message: string, extensions: Record<string
 
 export const unauthenticated = () => clientError('UNAUTHENTICATED', 'Sign in to continue.');
 
-export const forbidden = (message = "You don't have access to this.") =>
+export const forbidden = (message = 'You don’t have access to this.') =>
   clientError('FORBIDDEN', message);
 
 export const notFound = (what: string) => clientError('NOT_FOUND', `${what} not found.`);

@@ -192,7 +192,10 @@ export type Mutation = {
   __typename?: 'Mutation';
   /** Cancels a booking that is still waiting for payment. */
   cancelBooking: Booking;
-  /** One-time choice after first sign-in. */
+  /**
+   * Sets the signed-in user's role: chosen after the first sign-in, and switchable later from
+   * the account page. Takes effect on the next request.
+   */
   chooseRole: Viewer;
   createListing: Listing;
   setListingStatus: Listing;
@@ -276,6 +279,7 @@ export type Query = {
    * with only `filters` (e.g. after the user removes a token), no model call is made.
    */
   search: SearchResult;
+  signInOptions: SignInOptions;
 };
 
 
@@ -386,6 +390,15 @@ export type SearchSort =
   | 'PRICE_ASC'
   | 'PRICE_DESC'
   | 'RELEVANCE';
+
+/** Which ways of signing in this deployment offers. */
+export type SignInOptions = {
+  __typename?: 'SignInOptions';
+  /** Passwordless demo sign-in. Local development and E2E tests only; never in production. */
+  devLogin: Scalars['Boolean']['output'];
+  /** Google OAuth is configured. */
+  google: Scalars['Boolean']['output'];
+};
 
 /** The signed-in user. The only type that exposes an email address. */
 export type Viewer = {
@@ -508,6 +521,7 @@ export type ResolversTypes = {
   SearchMode: SearchMode;
   SearchResult: ResolverTypeWrapper<SearchResultParent>;
   SearchSort: SearchSort;
+  SignInOptions: ResolverTypeWrapper<SignInOptions>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   Viewer: ResolverTypeWrapper<UserRow>;
 };
@@ -539,6 +553,7 @@ export type ResolversParentTypes = {
   SearchFiltersInput: SearchFiltersInput;
   SearchHit: SearchHitParent;
   SearchResult: SearchResultParent;
+  SignInOptions: SignInOptions;
   String: Scalars['String']['output'];
   Viewer: UserRow;
 };
@@ -686,6 +701,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myListings?: Resolver<Array<ResolversTypes['Listing']>, ParentType, ContextType>;
   neighbourhoods?: Resolver<Array<ResolversTypes['Neighbourhood']>, ParentType, ContextType>;
   search?: Resolver<ResolversTypes['SearchResult'], ParentType, ContextType, Partial<QuerySearchArgs>>;
+  signInOptions?: Resolver<ResolversTypes['SignInOptions'], ParentType, ContextType>;
 };
 
 export type SearchFiltersResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SearchFilters'] = ResolversParentTypes['SearchFilters']> = {
@@ -724,6 +740,11 @@ export type SearchResultResolvers<ContextType = GraphQLContext, ParentType exten
   tookMs?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
+export type SignInOptionsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SignInOptions'] = ResolversParentTypes['SignInOptions']> = {
+  devLogin?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  google?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+};
+
 export type ViewerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Viewer'] = ResolversParentTypes['Viewer']> = {
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -753,6 +774,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   SearchFilters?: SearchFiltersResolvers<ContextType>;
   SearchHit?: SearchHitResolvers<ContextType>;
   SearchResult?: SearchResultResolvers<ContextType>;
+  SignInOptions?: SignInOptionsResolvers<ContextType>;
   Viewer?: ViewerResolvers<ContextType>;
 };
 
