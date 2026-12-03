@@ -6,10 +6,10 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 
 | | |
 |---|---|
-| **Current milestone** | M2 — auth and RBAC |
-| **Last updated** | 2026-11-29 |
-| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI |
-| **Next step** | T2.1 sessions → T2.2 Google OAuth → T2.3 dev login / chooseRole → T2.4 web sign-in, welcome, account |
+| **Current milestone** | M3 — listings and demo data |
+| **Last updated** | 2026-12-02 |
+| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu |
+| **Next step** | T3.1 listings repository/service/resolvers (read the M3 notes below first) |
 | **Blocked on owner** | Nothing (accounts are needed only for the live deploy; local dev and CI run without keys) |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
@@ -67,11 +67,19 @@ Notes carried forward from M1:
 - Vitest must run from an upper-case drive path on Windows (`C:\…`); a lower-case `c:` cwd loads modules twice.
 
 ### M2 — Auth and RBAC (vertical slice)
-- [ ] T2.1 Sessions: create/lookup/slide/revoke, hashed tokens, cookie helpers, user in GraphQL context.
-- [ ] T2.2 Google OAuth start/callback (state, PKCE, ID-token verification, safe `returnTo`), auth rate limit; tests with msw-mocked Google endpoints.
-- [ ] T2.3 Guarded dev login, `signOut`, `chooseRole`, `me`; RBAC matrix integration test.
-- [ ] T2.4 Web: sign-in, welcome (role choice), account page, header account menu, role-guarded routes. DevTools check.
+- [x] T2.1 `eb74a87` Sessions: create/lookup/slide/revoke, hashed tokens, cookie helpers, user in GraphQL context.
+- [x] T2.2 `4d0ee0c` `fb2e338` Google OAuth start/callback (state, PKCE, ID-token verification, safe `returnTo`), auth rate limit; tests with msw-mocked Google endpoints.
+- [x] T2.3 `eb74a87` `fb2e338` Guarded dev login, `signOut`, `chooseRole`, `me`; RBAC matrix integration test.
+- [x] T2.4 `53a5070` `d2797ad` `b9827c0` `0d7e2c9` Web: sign-in, welcome (role choice), account page, header account menu, role-guarded routes. Visual check at 320/375/768/1280 px.
+- [x] Security review of the auth work: `505884d` (no CORS, JSON-only bodies), plus fixes folded into `4d0ee0c` (returnTo normalisation) and `fb2e338` (Google deadline). `00bf18a` drops the unused helmet.
 - **Checkpoint M2:** sign in (dev login locally), choose role, guarded pages behave; push.
+
+Notes carried forward from M2:
+- The RBAC matrix uses random ids, so it can't see object-level bugs. As each resolver lands (T3.1, T5.3), add fixtures owned by another landlord or tenant and subjects for "other landlord", "other tenant" and "landlord who switched to tenant" for every field that takes an id. Expect NOT_FOUND/FORBIDDEN with null data, and make the matrix's "allowed" rows require no errors once the field has a resolver.
+- Signed-in-only pages go under the `RequireViewer` layout route in `app/routes.tsx`; pass `role="LANDLORD"` or `role="TENANT"` (it already explains the wrong-role case). Add "Your listings" (M3) and "Your bookings" (M5) to the account menu next to "Your account".
+- The header's account menu panel is `z-index: 30`. Give the Leaflet map container `isolation: isolate` (T3.3), or Leaflet's panes (z-index 400+) will draw over the open menu.
+- Live regions that start empty must not leave a gap: grid gaps apply to empty items, so use a margin-based stack (see `account-page.module.css`).
+- The Chrome DevTools MCP server broke mid-session (a module-export error inside the package). Visual QA then used Playwright scripts against the dev server; if it is still broken in T6.4, do the same.
 
 ### M3 — Listings and demo data
 - [ ] T3.1 Listings repository/service/resolvers: `listing`, `listings` (cursor pagination), `myListings`, create/update/setStatus with ownership; availability derivation; landmark distances; integration tests.
@@ -136,3 +144,19 @@ Notes carried forward from M1:
   - is-a.dev: `domains/<name>.json` + `_vercel.<name>.json` TXT; site must be live; PR text must not be AI-generated.
   - Neon free: 1 GB + 100 CU-h per project; Upstash free: 256 MB, 500K cmds/month, TCP OK.
 - 2026-11-29 — M1 complete (T1.1–T1.8). Decisions made while building, now reflected in SPEC: SDL lives in `typedefs.ts` (generated `schema.graphql` for review); one security-headers module instead of helmet, shared with the Vercel route config; Vercel entry is `apps/server/src/vercel.ts` bundled by esbuild into `.vercel/output/functions/api.func`; no `pgcrypto`; one pending hold per tenant (partial unique index); global AI budget is a 24 h sliding window in the limiter; ESLint 10 with `eslint-plugin-jsx-a11y-x`; `minimatch` forced to 11.0.9 inside dev tooling (GHSA-g3hv-75wg-m249) so `npm audit` is clean. Visual QA in Chrome at 320/375/1280 px found and fixed: page-wide horizontal scroll at 320 px (grid min-content), misaligned table baselines, footer stretching to fill the viewport, StrictMode moving focus on first load (now covered by a test), skeleton overflow at phone width.
+- 2026-12-02 — M2 complete (T2.1–T2.4), in nine commits from `00bf18a` to `0d7e2c9`. The fix, server and web commits were each type-checked, linted and tested on their own in a scratch worktree.
+  - Security review: three reviewers (OAuth, sessions, authz) covered the server auth. The verify stage was lost to the weekly usage limit, so each finding was reproduced by hand against the installed packages before fixing. Fixed, each with a test that fails without the fix:
+    - Yoga's default CORS reflected any Origin with credentials.
+    - Non-JSON bodies bypassed the 64 kB limit; Yoga's own default is 25 MB.
+    - `safeReturnTo` turned `/.//evil.example` into `//evil.example`.
+    - Google timeouts plus the library's forced retries could exceed Vercel's 30 s limit.
+  - Partly addressed: the email-exposure schema test is done; object-level RBAC fixtures are in the M2 notes above.
+  - Visual QA (375/768/1280, plus 320 for the header) found and fixed:
+    - the wordmark colliding with the account button at 320 px;
+    - the nav shifting when the account slot was empty;
+    - a stale `?error` in the header's sign-in link;
+    - the menu button's accessible name;
+    - the fieldset legend sitting on the rule;
+    - an empty live region adding a gap;
+    - dev sign-in rows stacking on phones.
+  - Sign-out from a signed-in-only page raced the guard's redirect to /sign-in. It is now fixed with `navigate('/', { flushSync: true })` and the DOM `RouterProvider`.

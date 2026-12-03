@@ -151,6 +151,7 @@ directive @auth(requires: [Role!]) on FIELD_DEFINITION   # omitted list = any si
 
 type Query {
   me: Viewer                                                      @public
+  signInOptions: SignInOptions!                                   @public
   landmarks: [LandmarkInfo!]!                                     @public
   neighbourhoods: [Neighbourhood!]!                               @public
   listing(id: ID!): Listing                                       @public
@@ -175,6 +176,8 @@ type Mutation {
 * `SearchResult { mode: AI|KEYWORD, filters: SearchFilters!, hits: [SearchHit!]!, notice: String, cached: Boolean!, tookMs: Int! }` — `filters` is what the server actually ran (the UI renders it as removable tokens; removing one re-runs `search(filters: …)` without another model call).
 * `SearchHit { listing: Listing!, similarity: Float, distanceKm: Float }`.
 * `Viewer` is the signed-in user and the only type that exposes an email address; other people appear as `Landlord` / `BookingParty` (name and avatar only).
+* `SignInOptions { google: Boolean!, devLogin: Boolean! }` tells the sign-in page which methods this server offers (Google only when its credentials are configured; dev login never in production).
+* `chooseRole` sets the role the first time and also switches it later: it's a demo, so trying the other side is a feature. Changing role doesn't touch existing listings or bookings.
 * `Neighbourhood { id, name, city, centre, distances }` and `Listing.distances` share one `LandmarkDistance { landmark, km, walkMinutes }` shape, nearest first.
 * `ListingConnection` is cursor-paginated (`edges`, `pageInfo`) without a total count, which would cost a second scan per page.
 * Errors use `extensions.code`: `UNAUTHENTICATED`, `FORBIDDEN`, `BAD_USER_INPUT`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED` (+ `retryAfterSeconds`), `INTERNAL_SERVER_ERROR` (masked).
@@ -247,16 +250,19 @@ State machine (all transitions are conditional `UPDATE … WHERE status = …`):
 
 ## 9. Authentication and authorization
 
-* `GET /api/auth/google/start?returnTo=/path` → random `state` + PKCE `code_verifier` in a short-lived httpOnly cookie → redirect to Google (`openid email profile`).
-* `GET /api/auth/google/callback` → constant-time state check → code exchange with verifier → ID token verified (`aud`, `iss`, `exp`, `email_verified`) → upsert user by `sub` → new session → cookie `__Host-wr_session` (prod; `wr_session` on http://localhost) `HttpOnly; Secure; SameSite=Lax; Path=/` → redirect to a validated same-origin `returnTo` (or `/welcome` if no role yet).
-* `POST /api/auth/dev-login` exists **only** when `NODE_ENV !== 'production'`, `ENABLE_DEV_LOGIN=true` and not on Vercel; used by Playwright and offline dev. Integration test proves it 404s otherwise.
-* Every Query/Mutation field carries `@public` or `@auth`; a schema-walking unit test fails CI if one is missing. Object-level rules live in services: landlords mutate only their listings; bookings are visible to their tenant and the listing's landlord; landlords cannot book their own listing; `User.email` is only reachable through `me`.
+* `GET /api/auth/google/start?returnTo=/path` → random `state`, PKCE `code_verifier` and the validated `returnTo` in a 10-minute transaction cookie (`__Host-wr_oauth` on https, `wr_oauth` on http://localhost; `HttpOnly; SameSite=Lax; Path=/`) → redirect to Google (`openid email profile`, `prompt=select_account`, S256 challenge).
+* `GET /api/auth/google/callback` → constant-time state check → code exchange with verifier → ID token verified (signature, `aud`, `iss`, `exp`, then `email_verified`) → upsert user by `sub` → new session → cookie `__Host-wr_session` (prod; `wr_session` on http://localhost) `HttpOnly; Secure; SameSite=Lax; Path=/` → redirect to the stored `returnTo` (or `/welcome?returnTo=…` if no role yet). Google calls get 5 s per attempt, one retry and a 20 s overall deadline, so a slow Google ends in an error page rather than a platform timeout. Any failure redirects to `/sign-in?error=cancelled|expired|failed|unverified|unavailable|rate_limited&returnTo=…`, and the page explains each.
+* Sessions: the cookie holds a 32-byte random token; the database stores only its SHA-256. Sessions expire after 30 days unused (sliding, written at most hourly) and a user keeps at most 10. Every request looks the session up, so sign-out (which deletes the row) and role changes apply at once.
+* `returnTo` everywhere goes through `safeReturnTo` (`packages/shared`): a same-site path only, at most 512 characters, normalised and then checked again (so dot segments can't turn into a protocol-relative `//host`), and never `/api`, `/sign-in` or `/welcome`.
+* `POST /api/auth/dev-login {role: TENANT|LANDLORD|null, returnTo}` (needs the CSRF header) exists **only** when `NODE_ENV !== 'production'`, `ENABLE_DEV_LOGIN=true` and not on Vercel; used by Playwright and offline dev. Integration test proves it 404s otherwise.
+* Every Query/Mutation field carries `@public` or `@auth`; a schema-walking unit test fails CI if one is missing, and another proves `Viewer` (the only type with an email field) is returned only by `me` and `chooseRole`. Object-level rules live in services: landlords mutate only their listings; bookings are visible to their tenant and the listing's landlord; landlords cannot book their own listing. The RBAC matrix gains owner/non-owner fixtures for each of these as the resolvers land in M3 and M5.
+* Web: `/sign-in` (Google, plus dev sign-in when offered), `/welcome?returnTo=` (first-time role choice) and `/account` (profile, switch role, sign out). Signed-in-only pages sit under one `RequireViewer` route (optionally `role="LANDLORD"`/`"TENANT"`): signed out → `/sign-in?returnTo=…`, no role → `/welcome`, wrong role → an explanation with a link to switch. Signing out on a signed-in-only page goes home first; elsewhere it stays put. Any `UNAUTHENTICATED` error refetches the viewer, so an expired session behaves like signing out.
 
 ## 10. Security requirements
 
 * Zod validation for env, every GraphQL input (beyond GraphQL's own type checks), OAuth callback params, webhook payload fields used, and model output.
 * GraphQL hardening: max depth 8, max aliases 15, max tokens 2 000, cost limit, field suggestions blocked and introspection disabled in production, masked errors, Yoga CSRF prevention, `first` capped at 50.
-* HTTP: one security-headers module (`apps/server/src/http/security-headers.ts`: strict CSP, HSTS in prod, COOP/CORP, `frame-ancestors 'none'`, referrer and permissions policies) applied by Express to API responses and written into the Vercel route config for the static SPA; `trust proxy` configured for Vercel/Docker; JSON body limit 64 kB; no CORS (same origin).
+* HTTP: one security-headers module (`apps/server/src/http/security-headers.ts`: strict CSP, HSTS in prod, COOP/CORP, `frame-ancestors 'none'`, referrer and permissions policies) applied by Express to API responses and written into the Vercel route config for the static SPA; `trust proxy` configured for Vercel/Docker; JSON body limit 64 kB, and any other POST body type is refused with 415 before it reaches Yoga's own parsers; no CORS (same origin), with Yoga's default CORS switched off so no origin is ever granted a preflight. The web app sends the `x-wr-csrf` header on every API call, which a cross-site page can't do without that preflight.
 * Rate limits as in §7. Secrets only from env; `.env*` git-ignored; pino redacts cookies/authorization headers.
 * CI: gitleaks over the full git history (known false positives fingerprinted in `.gitleaksignore`), `npm audit` (runtime dependencies fail on moderate, all dependencies on high) and `npm audit signatures`.
 * Stripe webhook signature verification; test-mode key enforcement.
@@ -294,7 +300,7 @@ export function buildSearchQuery(db: Kysely<DB>, filters: SearchFilters, opts: S
 ```
 
 * ESM everywhere; server uses `NodeNext` with `.js` import specifiers. No `any`; no non-null `!` except in tests.
-* Files: React components `PascalCase.tsx` + `PascalCase.module.css`; everything else `kebab-case.ts`. Tests sit next to code (`*.test.ts`), integration tests in `apps/server/test/integration/*.int.test.ts`.
+* Files: everything `kebab-case` (`account-menu.tsx`, `account-menu.module.css`, `use-viewer.ts`), components in `PascalCase` inside them; shared components get a folder each under `apps/web/src/components/`, pages under `apps/web/src/pages/`. Tests sit next to code (`*.test.ts`), integration tests in `apps/server/test/integration/*.int.test.ts`.
 * Prettier: single quotes, semicolons, width 100, trailing commas. Conventional Commits (`feat(search): …`).
 
 ## 13. Testing strategy
