@@ -47,6 +47,10 @@ export function badUserInput(error: z.ZodError, message = 'Some fields need atte
   return clientError('BAD_USER_INPUT', message, { fieldErrors });
 }
 
+/** BAD_USER_INPUT for one argument, in the same shape as `badUserInput`. */
+export const invalidField = (field: string, message: string) =>
+  clientError('BAD_USER_INPUT', message, { fieldErrors: { [field]: [message] } });
+
 /** Parses untrusted input with a Zod schema or throws BAD_USER_INPUT. */
 export function parseInput<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   const result = schema.safeParse(value);

@@ -1,5 +1,6 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import type { UserRow, ListingRow, BookingRow } from '../../db/types.js';
+import type { UserRow, BookingRow } from '../../db/types.js';
+import type { LandlordParent, ListingParent } from '../../modules/listings/types.js';
 import type { Landmark as LandmarkRecord, Neighbourhood as NeighbourhoodRecord } from '@wr/shared';
 import type { SearchHitParent, SearchResultParent } from '../../modules/search/types.js';
 import type { CheckoutSessionParent } from '../../modules/bookings/types.js';
@@ -498,12 +499,12 @@ export type ResolversTypes = {
   GeoPoint: ResolverTypeWrapper<GeoPoint>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
-  Landlord: ResolverTypeWrapper<UserRow>;
+  Landlord: ResolverTypeWrapper<LandlordParent>;
   LandmarkDistance: ResolverTypeWrapper<Omit<LandmarkDistance, 'landmark'> & { landmark: ResolversTypes['LandmarkInfo'] }>;
   LandmarkId: LandmarkId;
   LandmarkInfo: ResolverTypeWrapper<LandmarkRecord>;
   Laundry: Laundry;
-  Listing: ResolverTypeWrapper<ListingRow>;
+  Listing: ResolverTypeWrapper<ListingParent>;
   ListingConnection: ResolverTypeWrapper<Omit<ListingConnection, 'edges'> & { edges: Array<ResolversTypes['ListingEdge']> }>;
   ListingEdge: ResolverTypeWrapper<Omit<ListingEdge, 'node'> & { node: ResolversTypes['Listing'] }>;
   ListingInput: ListingInput;
@@ -538,10 +539,10 @@ export type ResolversParentTypes = {
   GeoPoint: GeoPoint;
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
-  Landlord: UserRow;
+  Landlord: LandlordParent;
   LandmarkDistance: Omit<LandmarkDistance, 'landmark'> & { landmark: ResolversParentTypes['LandmarkInfo'] };
   LandmarkInfo: LandmarkRecord;
-  Listing: ListingRow;
+  Listing: ListingParent;
   ListingConnection: Omit<ListingConnection, 'edges'> & { edges: Array<ResolversParentTypes['ListingEdge']> };
   ListingEdge: Omit<ListingEdge, 'node'> & { node: ResolversParentTypes['Listing'] };
   ListingInput: ListingInput;
