@@ -76,7 +76,7 @@ Notes carried forward from M1:
 
 Notes carried forward from M2:
 - The RBAC matrix uses random ids, so it can't see object-level bugs. As each resolver lands (T3.1, T5.3), add fixtures owned by another landlord or tenant and subjects for "other landlord", "other tenant" and "landlord who switched to tenant" for every field that takes an id. Expect NOT_FOUND/FORBIDDEN with null data, and make the matrix's "allowed" rows require no errors once the field has a resolver.
-- Signed-in-only pages go under the `RequireViewer` layout route in `app/routes.tsx`; pass `role="LANDLORD"` or `role="TENANT"` (it already explains the wrong-role case). Add "Your listings" (M3) and "Your bookings" (M5) to the account menu next to "Your account".
+- Signed-in-only pages go under the `RequireViewer` layout route in `app/routes.tsx`; pass `requires="LANDLORD"` or `requires="TENANT"` (renamed from `role`, which jsx-a11y reads as an ARIA role) (it already explains the wrong-role case). Add "Your listings" (M3) and "Your bookings" (M5) to the account menu next to "Your account".
 - The header's account menu panel is `z-index: 30`. Give the Leaflet map container `isolation: isolate` (T3.3), or Leaflet's panes (z-index 400+) will draw over the open menu.
 - Live regions that start empty must not leave a gap: grid gaps apply to empty items, so use a margin-based stack (see `account-page.module.css`).
 - The Chrome DevTools MCP server broke mid-session (a module-export error inside the package). Visual QA then used Playwright scripts against the dev server; if it is still broken in T6.4, do the same.

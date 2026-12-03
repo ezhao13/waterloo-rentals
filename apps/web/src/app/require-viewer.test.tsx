@@ -27,7 +27,7 @@ function guarded(role?: Role): RouteObject[] {
         { path: 'welcome', element: <h1>Welcome page</h1> },
         { path: 'account', element: <h1>Account page</h1> },
         {
-          element: <RequireViewer role={role} />,
+          element: <RequireViewer requires={role} />,
           children: [{ path: 'private', element: <PrivatePage /> }],
         },
       ],

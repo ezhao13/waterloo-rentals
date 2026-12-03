@@ -22,7 +22,7 @@ import {
  * question first; the other role → an explanation and the way to switch. The server
  * enforces all of this again on every request; this only decides what to show.
  */
-export function RequireViewer({ role }: { role?: Role }) {
+export function RequireViewer({ requires }: { requires?: Role }) {
   const location = useLocation();
   const { data: viewer, error, refetch, isFetching } = useViewer();
 
@@ -46,8 +46,9 @@ export function RequireViewer({ role }: { role?: Role }) {
   }
 
   if (!viewer) return <Navigate to={signInHref(currentPath(location))} replace />;
-  if (role && !viewer.role) return <Navigate to={welcomeHref(currentPath(location))} replace />;
-  if (role && viewer.role !== role) return <WrongRole viewer={viewer} required={role} />;
+  if (requires && !viewer.role) return <Navigate to={welcomeHref(currentPath(location))} replace />;
+  if (requires && viewer.role !== requires)
+    return <WrongRole viewer={viewer} required={requires} />;
 
   return (
     <SignedInViewerContext.Provider value={viewer}>

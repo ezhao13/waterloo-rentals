@@ -3,10 +3,12 @@ import { type RouteObject } from 'react-router';
 import { AboutPage } from '../pages/about/about-page';
 import { AccountPage } from '../pages/account/account-page';
 import { HomePage } from '../pages/home/home-page';
+import { ListingPage } from '../pages/listing/listing-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import { WelcomePage } from '../pages/welcome/welcome-page';
 import { Layout } from './layout';
+import { EditListingRoute, LandlordRoute, NewListingRoute } from './lazy-pages';
 import { RequireViewer } from './require-viewer';
 import { RouteError } from './route-error';
 import { SIGNED_IN_ONLY } from './route-handles';
@@ -24,6 +26,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: 'about', element: <AboutPage /> },
           { path: 'sign-in', element: <SignInPage /> },
+          { path: 'listings/:id', element: <ListingPage /> },
           {
             // Signed in, any role (or none yet).
             element: <RequireViewer />,
@@ -31,6 +34,24 @@ export const routes: RouteObject[] = [
             children: [
               { path: 'welcome', element: <WelcomePage /> },
               { path: 'account', element: <AccountPage /> },
+            ],
+          },
+          {
+            element: <RequireViewer requires="LANDLORD" />,
+            handle: SIGNED_IN_ONLY,
+            children: [
+              {
+                path: 'landlord',
+                element: <LandlordRoute />,
+              },
+              {
+                path: 'landlord/listings/new',
+                element: <NewListingRoute />,
+              },
+              {
+                path: 'landlord/listings/:id/edit',
+                element: <EditListingRoute />,
+              },
             ],
           },
           { path: '*', element: <NotFoundPage /> },
