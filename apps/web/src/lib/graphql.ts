@@ -1,7 +1,8 @@
+import { CSRF_HEADER } from '@wr/shared';
+
 import type { TypedDocumentString } from '../gql/graphql';
 
-/** Must match the server's CSRF header (apps/server/src/graphql/yoga.ts). */
-export const CSRF_HEADER = 'x-wr-csrf';
+export { CSRF_HEADER };
 export const GRAPHQL_ENDPOINT = '/api/graphql';
 
 export type ApiErrorCode =
@@ -94,7 +95,7 @@ export async function execute<TResult, TVariables>(
     // A cancelled request (unmount, a newer search) is not a failure to show anyone.
     if (options.signal?.aborted) throw error;
     throw new ApiError(
-      "Couldn't reach the server. Check your connection and try again.",
+      'Couldn’t reach the server. Check your connection and try again.',
       'NETWORK',
     );
   }
