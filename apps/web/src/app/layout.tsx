@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 
 import { Wordmark } from '../components/wordmark/wordmark';
+import { AccountArea } from './account-area';
 import styles from './layout.module.css';
 import { useFocusOnNavigate } from './use-focus-on-navigate';
 
@@ -32,8 +33,10 @@ export function Layout() {
 
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Wordmark />
-          <nav aria-label="Main">
+          <div className={styles.brand}>
+            <Wordmark />
+          </div>
+          <nav aria-label="Main" className={styles.nav}>
             <ul className={styles.navList}>
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
@@ -44,6 +47,9 @@ export function Layout() {
               ))}
             </ul>
           </nav>
+          <div className={styles.account}>
+            <AccountArea />
+          </div>
         </div>
       </header>
 
