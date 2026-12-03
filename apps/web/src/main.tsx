@@ -6,7 +6,9 @@ import './styles/global.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter } from 'react-router';
+// The DOM build wires up react-dom's flushSync, for navigate(…, { flushSync: true }).
+import { RouterProvider } from 'react-router/dom';
 
 import { Providers } from './app/providers';
 import { routes } from './app/routes';

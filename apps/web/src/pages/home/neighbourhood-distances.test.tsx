@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { type HomeNeighbourhoodsQuery } from '../../gql/graphql';
-import { stubFetch } from '../../test/fetch';
+import { reply, stubApi } from '../../test/api';
 import { renderRoute } from '../../test/render';
 
 function neighbourhood(id: string, name: string, uwKm: number, uwMinutes: number) {
@@ -29,10 +29,12 @@ const DATA: HomeNeighbourhoodsQuery = {
 
 describe('home page neighbourhood distances', () => {
   it('shows a loading state, then rows ordered by distance to UW', async () => {
-    stubFetch({ body: { data: DATA } });
+    stubApi({ HomeNeighbourhoods: reply.data(DATA) });
     renderRoute('/');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading neighbourhoods');
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent(
+      'Loading neighbourhoods',
+    );
 
     const table = await screen.findByRole('table', {
       name: 'How far each neighbourhood is from campus',
@@ -50,16 +52,13 @@ describe('home page neighbourhood distances', () => {
 
   it('explains a failure and recovers on retry', async () => {
     // Every request fails until the "server" recovers (StrictMode may send the first twice).
-    stubFetch({
-      status: 429,
-      body: {
-        errors: [
-          {
-            message: 'Too many requests.',
-            extensions: { code: 'RATE_LIMITED', retryAfterSeconds: 30 },
-          },
-        ],
-      },
+    const api = stubApi({
+      HomeNeighbourhoods: reply.error(
+        'RATE_LIMITED',
+        'Too many requests.',
+        { retryAfterSeconds: 30 },
+        429,
+      ),
     });
     renderRoute('/');
 
@@ -67,11 +66,12 @@ describe('home page neighbourhood distances', () => {
     expect(alert).toHaveTextContent('The neighbourhood list didn’t load');
     expect(alert).toHaveTextContent('Try again in 30 seconds.');
 
-    const recovered = stubFetch({ body: { data: DATA } });
+    const failedAttempts = api.calls('HomeNeighbourhoods').length;
+    api.set('HomeNeighbourhoods', reply.data(DATA));
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
 
     await screen.findByRole('table');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(recovered).toHaveBeenCalledTimes(1);
+    expect(api.calls('HomeNeighbourhoods')).toHaveLength(failedAttempts + 1);
   });
 });
