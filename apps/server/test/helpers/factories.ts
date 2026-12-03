@@ -31,11 +31,13 @@ export async function insertUser(
     .executeTakeFirstOrThrow();
 }
 
+/** A published listing unless `overrides.status` says otherwise. */
 export async function insertListing(
   db: Db,
   landlordId: string,
   overrides: Partial<NewListing> = {},
 ): Promise<ListingRow> {
+  const status = overrides.status ?? 'PUBLISHED';
   return db
     .insertInto('listings')
     .values({
@@ -56,7 +58,9 @@ export async function insertListing(
       street: 'Lester St near Columbia St W',
       lat: 43.4757,
       lng: -80.5333,
-      status: 'PUBLISHED',
+      status,
+      // A published listing must say when (listings_published_has_date).
+      published_at: status === 'PUBLISHED' ? new Date() : null,
       ...overrides,
     })
     .returningAll()
