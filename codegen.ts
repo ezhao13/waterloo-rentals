@@ -29,8 +29,8 @@ const config: CodegenConfig = {
         contextType: '../context.js#GraphQLContext',
         mappers: {
           Viewer: '../../db/types.js#UserRow',
-          Landlord: '../../db/types.js#UserRow',
-          Listing: '../../db/types.js#ListingRow',
+          Landlord: '../../modules/listings/types.js#LandlordParent',
+          Listing: '../../modules/listings/types.js#ListingParent',
           Booking: '../../db/types.js#BookingRow',
           BookingParty: '../../db/types.js#UserRow',
           LandmarkInfo: '@wr/shared#Landmark as LandmarkRecord',

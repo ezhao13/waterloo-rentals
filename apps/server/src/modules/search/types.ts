@@ -1,11 +1,11 @@
 import type { SearchFilters } from '@wr/shared';
 
-import type { ListingRow } from '../../db/types.js';
+import type { ListingParent } from '../listings/types.js';
 
 export type SearchMode = 'AI' | 'KEYWORD';
 
 export interface SearchHitParent {
-  listing: ListingRow;
+  listing: ListingParent;
   similarity: number | null;
   distanceKm: number | null;
 }

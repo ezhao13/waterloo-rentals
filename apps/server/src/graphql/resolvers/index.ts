@@ -4,16 +4,11 @@ import { clearedCookie, setCookie } from '../../auth/cookies.js';
 import { revokeSession } from '../../auth/sessions.js';
 import { landmarkDistances } from '../../modules/geo/distances.js';
 import { setUserRole } from '../../modules/users/users.js';
-import type { GraphQLContext } from '../context.js';
 import { unauthenticated } from '../errors.js';
 import type { Resolvers } from '../generated/resolvers-types.js';
 import { DateScalar, DateTimeScalar } from '../scalars.js';
-
-/** The @auth directive has already run; this narrows the type (and re-checks). */
-function requireViewer(context: GraphQLContext) {
-  if (!context.viewer) throw unauthenticated();
-  return context.viewer;
-}
+import { Landlord, Listing, listingMutations, listingQueries } from './listings.js';
+import { requireViewer } from './viewer.js';
 
 /**
  * Root resolvers stay thin: validate input, call a service, return rows. Type
@@ -31,6 +26,7 @@ export const resolvers: Resolvers = {
     }),
     landmarks: () => Object.values(LANDMARKS),
     neighbourhoods: () => [...NEIGHBOURHOODS],
+    ...listingQueries,
   },
 
   Mutation: {
@@ -54,7 +50,12 @@ export const resolvers: Resolvers = {
       );
       return true;
     },
+
+    ...listingMutations,
   },
+
+  Listing,
+  Landlord,
 
   Viewer: {
     avatarUrl: (user) => user.avatar_url,
