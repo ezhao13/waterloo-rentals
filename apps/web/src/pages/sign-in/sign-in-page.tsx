@@ -200,8 +200,8 @@ export function SignInPage() {
           <div>
             <dt>Renting</dt>
             <dd>
-              Reserve a place, pay its deposit through Stripe Checkout, and follow the
-              booking until it&rsquo;s confirmed.
+              Reserve a place, pay its deposit through Stripe Checkout, and follow the booking until
+              it&rsquo;s confirmed.
             </dd>
           </div>
           <div>
