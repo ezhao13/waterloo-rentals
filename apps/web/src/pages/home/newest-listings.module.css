@@ -1,0 +1,84 @@
+/*
+ * Set like NeighbourhoodDistances below it (rule, heading size, intro beside the content on
+ * wide screens), so the home page reads as departments of one sheet.
+ */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-2xl);
+}
+
+.note {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.results {
+  min-width: 0;
+}
+
+/* The rows, and the skeleton that stands in for them: a heavy rule above the first, as under
+   the column heads of a ledger; each row draws the hairline under itself. */
+.ruled {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.empty {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.emptyTitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.emptyNote {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+}
+
+/* "Show more", with the reason above it when loading more failed. */
+.more {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-12);
+    padding-top: var(--space-8);
+  }
+
+  /* The section's label stays in view beside a long list. (align-self: a stretched grid item
+     fills its area and has no room to stick.) */
+  .intro {
+    position: sticky;
+    top: var(--space-6);
+    align-self: start;
+  }
+}

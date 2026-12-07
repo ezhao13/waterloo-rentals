@@ -1,0 +1,40 @@
+.figure {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/*
+ * A fixed size whatever is inside (the map, "Loading…" or the failure message), so the page
+ * doesn't jump. `isolation` keeps Leaflet's panes (z-index 400 and up) inside this box,
+ * under the header's account menu.
+ */
+.frame {
+  position: relative;
+  isolation: isolate;
+  height: 16rem;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--paper-sunken);
+}
+
+.message {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.caption {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 48rem) {
+  .frame {
+    height: 20rem;
+  }
+}

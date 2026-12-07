@@ -4,6 +4,13 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** Derived from bookings that overlap the listing's lease term. */
+export type Availability =
+  | 'AVAILABLE'
+  /** A tenant is paying the deposit right now. */
+  | 'ON_HOLD'
+  | 'RESERVED';
+
 export type LandmarkId =
   | 'CONESTOGA_DOON'
   | 'DOWNTOWN_KITCHENER'
@@ -11,9 +18,52 @@ export type LandmarkId =
   | 'UPTOWN_WATERLOO'
   | 'UWATERLOO';
 
+export type Laundry =
+  | 'IN_BUILDING'
+  | 'IN_UNIT'
+  | 'NONE';
+
+export type ListingInput = {
+  availableFrom: string;
+  bathrooms: number;
+  bedrooms: number;
+  depositCents: number;
+  description: string;
+  furnished: boolean;
+  laundry: Laundry;
+  leaseMonths: number;
+  neighbourhood: string;
+  parking: boolean;
+  petsAllowed: boolean;
+  propertyKind: PropertyKind;
+  rentCents: number;
+  street: string;
+  title: string;
+  type: ListingType;
+  utilitiesIncluded: boolean;
+};
+
+export type ListingStatus =
+  | 'ARCHIVED'
+  | 'DRAFT'
+  | 'PUBLISHED';
+
+export type ListingType =
+  | 'ENTIRE_PLACE'
+  | 'PRIVATE_ROOM';
+
+export type PropertyKind =
+  | 'APARTMENT'
+  | 'BASEMENT'
+  | 'CONDO'
+  | 'HOUSE'
+  | 'TOWNHOUSE';
+
 export type Role =
   | 'LANDLORD'
   | 'TENANT';
+
+export type ListingRowFragment = { id: string, title: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, utilitiesIncluded: boolean, laundry: Laundry, parking: boolean, petsAllowed: boolean, availability: Availability, neighbourhood: { id: string, name: string, city: string }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, shortName: string } }> };
 
 export type ViewerFieldsFragment = { id: string, name: string, email: string, avatarUrl: string | null, role: Role | null, isDemo: boolean };
 
@@ -39,6 +89,51 @@ export type HomeNeighbourhoodsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type HomeNeighbourhoodsQuery = { neighbourhoods: Array<{ id: string, name: string, city: string, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId } }> }> };
 
+export type HomeListingsQueryVariables = Exact<{
+  first: number;
+  after?: string | null | undefined;
+}>;
+
+
+export type HomeListingsQuery = { listings: { edges: Array<{ cursor: string, node: { id: string, title: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, utilitiesIncluded: boolean, laundry: Laundry, parking: boolean, petsAllowed: boolean, availability: Availability, neighbourhood: { id: string, name: string, city: string }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, shortName: string } }> } }>, pageInfo: { hasNextPage: boolean, endCursor: string | null } } };
+
+export type LandlordListingFieldsFragment = { id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } };
+
+export type LandlordListingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type LandlordListingsQuery = { myListings: Array<{ id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } }> };
+
+export type SetListingStatusMutationVariables = Exact<{
+  id: string;
+  status: ListingStatus;
+}>;
+
+
+export type SetListingStatusMutation = { setListingStatus: { id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } } };
+
+export type CreateListingMutationVariables = Exact<{
+  input: ListingInput;
+}>;
+
+
+export type CreateListingMutation = { createListing: { id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } } };
+
+export type UpdateListingMutationVariables = Exact<{
+  id: string;
+  input: ListingInput;
+}>;
+
+
+export type UpdateListingMutation = { updateListing: { id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } } };
+
+export type ListingPageQueryVariables = Exact<{
+  id: string;
+}>;
+
+
+export type ListingPageQuery = { listing: { id: string, title: string, description: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, depositCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, petsAllowed: boolean, utilitiesIncluded: boolean, parking: boolean, laundry: Laundry, street: string, status: ListingStatus, availability: Availability, isMine: boolean, publishedAt: string | null, neighbourhood: { id: string, name: string, city: string }, location: { lat: number, lng: number }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, name: string } }>, landlord: { id: string, name: string, avatarUrl: string | null } } | null };
+
 export type SignInOptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -62,6 +157,38 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
+export const ListingRowFragmentDoc = new TypedDocumentString(`
+    fragment ListingRow on Listing {
+  id
+  title
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  rentCents
+  availableFrom
+  leaseMonths
+  furnished
+  utilitiesIncluded
+  laundry
+  parking
+  petsAllowed
+  availability
+  neighbourhood {
+    id
+    name
+    city
+  }
+  distances {
+    km
+    walkMinutes
+    landmark {
+      id
+      shortName
+    }
+  }
+}
+    `, {"fragmentName":"ListingRow"}) as unknown as TypedDocumentString<ListingRowFragment, unknown>;
 export const ViewerFieldsFragmentDoc = new TypedDocumentString(`
     fragment ViewerFields on Viewer {
   id
@@ -72,6 +199,26 @@ export const ViewerFieldsFragmentDoc = new TypedDocumentString(`
   isDemo
 }
     `, {"fragmentName":"ViewerFields"}) as unknown as TypedDocumentString<ViewerFieldsFragment, unknown>;
+export const LandlordListingFieldsFragmentDoc = new TypedDocumentString(`
+    fragment LandlordListingFields on Listing {
+  id
+  title
+  status
+  availability
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  laundry
+  rentCents
+  availableFrom
+  leaseMonths
+  neighbourhood {
+    id
+    name
+  }
+}
+    `, {"fragmentName":"LandlordListingFields"}) as unknown as TypedDocumentString<LandlordListingFieldsFragment, unknown>;
 export const ViewerDocument = new TypedDocumentString(`
     query Viewer {
   me {
@@ -121,6 +268,196 @@ export const HomeNeighbourhoodsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<HomeNeighbourhoodsQuery, HomeNeighbourhoodsQueryVariables>;
+export const HomeListingsDocument = new TypedDocumentString(`
+    query HomeListings($first: Int!, $after: String) {
+  listings(first: $first, after: $after, filters: {sort: NEWEST}) {
+    edges {
+      cursor
+      node {
+        ...ListingRow
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+    fragment ListingRow on Listing {
+  id
+  title
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  rentCents
+  availableFrom
+  leaseMonths
+  furnished
+  utilitiesIncluded
+  laundry
+  parking
+  petsAllowed
+  availability
+  neighbourhood {
+    id
+    name
+    city
+  }
+  distances {
+    km
+    walkMinutes
+    landmark {
+      id
+      shortName
+    }
+  }
+}`) as unknown as TypedDocumentString<HomeListingsQuery, HomeListingsQueryVariables>;
+export const LandlordListingsDocument = new TypedDocumentString(`
+    query LandlordListings {
+  myListings {
+    ...LandlordListingFields
+  }
+}
+    fragment LandlordListingFields on Listing {
+  id
+  title
+  status
+  availability
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  laundry
+  rentCents
+  availableFrom
+  leaseMonths
+  neighbourhood {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<LandlordListingsQuery, LandlordListingsQueryVariables>;
+export const SetListingStatusDocument = new TypedDocumentString(`
+    mutation SetListingStatus($id: ID!, $status: ListingStatus!) {
+  setListingStatus(id: $id, status: $status) {
+    ...LandlordListingFields
+  }
+}
+    fragment LandlordListingFields on Listing {
+  id
+  title
+  status
+  availability
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  laundry
+  rentCents
+  availableFrom
+  leaseMonths
+  neighbourhood {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<SetListingStatusMutation, SetListingStatusMutationVariables>;
+export const CreateListingDocument = new TypedDocumentString(`
+    mutation CreateListing($input: ListingInput!) {
+  createListing(input: $input) {
+    ...LandlordListingFields
+  }
+}
+    fragment LandlordListingFields on Listing {
+  id
+  title
+  status
+  availability
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  laundry
+  rentCents
+  availableFrom
+  leaseMonths
+  neighbourhood {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<CreateListingMutation, CreateListingMutationVariables>;
+export const UpdateListingDocument = new TypedDocumentString(`
+    mutation UpdateListing($id: ID!, $input: ListingInput!) {
+  updateListing(id: $id, input: $input) {
+    ...LandlordListingFields
+  }
+}
+    fragment LandlordListingFields on Listing {
+  id
+  title
+  status
+  availability
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  laundry
+  rentCents
+  availableFrom
+  leaseMonths
+  neighbourhood {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<UpdateListingMutation, UpdateListingMutationVariables>;
+export const ListingPageDocument = new TypedDocumentString(`
+    query ListingPage($id: ID!) {
+  listing(id: $id) {
+    id
+    title
+    description
+    type
+    propertyKind
+    bedrooms
+    bathrooms
+    rentCents
+    depositCents
+    availableFrom
+    leaseMonths
+    furnished
+    petsAllowed
+    utilitiesIncluded
+    parking
+    laundry
+    neighbourhood {
+      id
+      name
+      city
+    }
+    street
+    location {
+      lat
+      lng
+    }
+    distances {
+      km
+      walkMinutes
+      landmark {
+        id
+        name
+      }
+    }
+    status
+    availability
+    landlord {
+      id
+      name
+      avatarUrl
+    }
+    isMine
+    publishedAt
+  }
+}
+    `) as unknown as TypedDocumentString<ListingPageQuery, ListingPageQueryVariables>;
 export const SignInOptionsDocument = new TypedDocumentString(`
     query SignInOptions {
   signInOptions {

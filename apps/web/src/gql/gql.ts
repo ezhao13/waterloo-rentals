@@ -15,22 +15,42 @@ import * as types from './graphql';
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  fragment ListingRow on Listing {\n    id\n    title\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    rentCents\n    availableFrom\n    leaseMonths\n    furnished\n    utilitiesIncluded\n    laundry\n    parking\n    petsAllowed\n    availability\n    neighbourhood {\n      id\n      name\n      city\n    }\n    distances {\n      km\n      walkMinutes\n      landmark {\n        id\n        shortName\n      }\n    }\n  }\n": typeof types.ListingRowFragmentDoc,
     "\n  fragment ViewerFields on Viewer {\n    id\n    name\n    email\n    avatarUrl\n    role\n    isDemo\n  }\n": typeof types.ViewerFieldsFragmentDoc,
     "\n  query Viewer {\n    me {\n      ...ViewerFields\n    }\n  }\n": typeof types.ViewerDocument,
     "\n  mutation ChooseRole($role: Role!) {\n    chooseRole(role: $role) {\n      ...ViewerFields\n    }\n  }\n": typeof types.ChooseRoleDocument,
     "\n  mutation SignOut {\n    signOut\n  }\n": typeof types.SignOutDocument,
     "\n  query HomeNeighbourhoods {\n    neighbourhoods {\n      id\n      name\n      city\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n        }\n      }\n    }\n  }\n": typeof types.HomeNeighbourhoodsDocument,
+    "\n  query HomeListings($first: Int!, $after: String) {\n    listings(first: $first, after: $after, filters: { sort: NEWEST }) {\n      edges {\n        cursor\n        node {\n          ...ListingRow\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.HomeListingsDocument,
+    "\n  fragment LandlordListingFields on Listing {\n    id\n    title\n    status\n    availability\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    laundry\n    rentCents\n    availableFrom\n    leaseMonths\n    neighbourhood {\n      id\n      name\n    }\n  }\n": typeof types.LandlordListingFieldsFragmentDoc,
+    "\n  query LandlordListings {\n    myListings {\n      ...LandlordListingFields\n    }\n  }\n": typeof types.LandlordListingsDocument,
+    "\n  mutation SetListingStatus($id: ID!, $status: ListingStatus!) {\n    setListingStatus(id: $id, status: $status) {\n      ...LandlordListingFields\n    }\n  }\n": typeof types.SetListingStatusDocument,
+    "\n  mutation CreateListing($input: ListingInput!) {\n    createListing(input: $input) {\n      ...LandlordListingFields\n    }\n  }\n": typeof types.CreateListingDocument,
+    "\n  mutation UpdateListing($id: ID!, $input: ListingInput!) {\n    updateListing(id: $id, input: $input) {\n      ...LandlordListingFields\n    }\n  }\n": typeof types.UpdateListingDocument,
+    "\n  query ListingPage($id: ID!) {\n    listing(id: $id) {\n      id\n      title\n      description\n      type\n      propertyKind\n      bedrooms\n      bathrooms\n      rentCents\n      depositCents\n      availableFrom\n      leaseMonths\n      furnished\n      petsAllowed\n      utilitiesIncluded\n      parking\n      laundry\n      neighbourhood {\n        id\n        name\n        city\n      }\n      street\n      location {\n        lat\n        lng\n      }\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n          name\n        }\n      }\n      status\n      availability\n      landlord {\n        id\n        name\n        avatarUrl\n      }\n      isMine\n      publishedAt\n    }\n  }\n": typeof types.ListingPageDocument,
     "\n  query SignInOptions {\n    signInOptions {\n      google\n      devLogin\n    }\n  }\n": typeof types.SignInOptionsDocument,
 };
 const documents: Documents = {
+    "\n  fragment ListingRow on Listing {\n    id\n    title\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    rentCents\n    availableFrom\n    leaseMonths\n    furnished\n    utilitiesIncluded\n    laundry\n    parking\n    petsAllowed\n    availability\n    neighbourhood {\n      id\n      name\n      city\n    }\n    distances {\n      km\n      walkMinutes\n      landmark {\n        id\n        shortName\n      }\n    }\n  }\n": types.ListingRowFragmentDoc,
     "\n  fragment ViewerFields on Viewer {\n    id\n    name\n    email\n    avatarUrl\n    role\n    isDemo\n  }\n": types.ViewerFieldsFragmentDoc,
     "\n  query Viewer {\n    me {\n      ...ViewerFields\n    }\n  }\n": types.ViewerDocument,
     "\n  mutation ChooseRole($role: Role!) {\n    chooseRole(role: $role) {\n      ...ViewerFields\n    }\n  }\n": types.ChooseRoleDocument,
     "\n  mutation SignOut {\n    signOut\n  }\n": types.SignOutDocument,
     "\n  query HomeNeighbourhoods {\n    neighbourhoods {\n      id\n      name\n      city\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n        }\n      }\n    }\n  }\n": types.HomeNeighbourhoodsDocument,
+    "\n  query HomeListings($first: Int!, $after: String) {\n    listings(first: $first, after: $after, filters: { sort: NEWEST }) {\n      edges {\n        cursor\n        node {\n          ...ListingRow\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.HomeListingsDocument,
+    "\n  fragment LandlordListingFields on Listing {\n    id\n    title\n    status\n    availability\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    laundry\n    rentCents\n    availableFrom\n    leaseMonths\n    neighbourhood {\n      id\n      name\n    }\n  }\n": types.LandlordListingFieldsFragmentDoc,
+    "\n  query LandlordListings {\n    myListings {\n      ...LandlordListingFields\n    }\n  }\n": types.LandlordListingsDocument,
+    "\n  mutation SetListingStatus($id: ID!, $status: ListingStatus!) {\n    setListingStatus(id: $id, status: $status) {\n      ...LandlordListingFields\n    }\n  }\n": types.SetListingStatusDocument,
+    "\n  mutation CreateListing($input: ListingInput!) {\n    createListing(input: $input) {\n      ...LandlordListingFields\n    }\n  }\n": types.CreateListingDocument,
+    "\n  mutation UpdateListing($id: ID!, $input: ListingInput!) {\n    updateListing(id: $id, input: $input) {\n      ...LandlordListingFields\n    }\n  }\n": types.UpdateListingDocument,
+    "\n  query ListingPage($id: ID!) {\n    listing(id: $id) {\n      id\n      title\n      description\n      type\n      propertyKind\n      bedrooms\n      bathrooms\n      rentCents\n      depositCents\n      availableFrom\n      leaseMonths\n      furnished\n      petsAllowed\n      utilitiesIncluded\n      parking\n      laundry\n      neighbourhood {\n        id\n        name\n        city\n      }\n      street\n      location {\n        lat\n        lng\n      }\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n          name\n        }\n      }\n      status\n      availability\n      landlord {\n        id\n        name\n        avatarUrl\n      }\n      isMine\n      publishedAt\n    }\n  }\n": types.ListingPageDocument,
     "\n  query SignInOptions {\n    signInOptions {\n      google\n      devLogin\n    }\n  }\n": types.SignInOptionsDocument,
 };
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ListingRow on Listing {\n    id\n    title\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    rentCents\n    availableFrom\n    leaseMonths\n    furnished\n    utilitiesIncluded\n    laundry\n    parking\n    petsAllowed\n    availability\n    neighbourhood {\n      id\n      name\n      city\n    }\n    distances {\n      km\n      walkMinutes\n      landmark {\n        id\n        shortName\n      }\n    }\n  }\n"): typeof import('./graphql').ListingRowFragmentDoc;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -51,6 +71,34 @@ export function graphql(source: "\n  mutation SignOut {\n    signOut\n  }\n"): t
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query HomeNeighbourhoods {\n    neighbourhoods {\n      id\n      name\n      city\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').HomeNeighbourhoodsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query HomeListings($first: Int!, $after: String) {\n    listings(first: $first, after: $after, filters: { sort: NEWEST }) {\n      edges {\n        cursor\n        node {\n          ...ListingRow\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n"): typeof import('./graphql').HomeListingsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment LandlordListingFields on Listing {\n    id\n    title\n    status\n    availability\n    type\n    propertyKind\n    bedrooms\n    bathrooms\n    laundry\n    rentCents\n    availableFrom\n    leaseMonths\n    neighbourhood {\n      id\n      name\n    }\n  }\n"): typeof import('./graphql').LandlordListingFieldsFragmentDoc;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query LandlordListings {\n    myListings {\n      ...LandlordListingFields\n    }\n  }\n"): typeof import('./graphql').LandlordListingsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SetListingStatus($id: ID!, $status: ListingStatus!) {\n    setListingStatus(id: $id, status: $status) {\n      ...LandlordListingFields\n    }\n  }\n"): typeof import('./graphql').SetListingStatusDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateListing($input: ListingInput!) {\n    createListing(input: $input) {\n      ...LandlordListingFields\n    }\n  }\n"): typeof import('./graphql').CreateListingDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateListing($id: ID!, $input: ListingInput!) {\n    updateListing(id: $id, input: $input) {\n      ...LandlordListingFields\n    }\n  }\n"): typeof import('./graphql').UpdateListingDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ListingPage($id: ID!) {\n    listing(id: $id) {\n      id\n      title\n      description\n      type\n      propertyKind\n      bedrooms\n      bathrooms\n      rentCents\n      depositCents\n      availableFrom\n      leaseMonths\n      furnished\n      petsAllowed\n      utilitiesIncluded\n      parking\n      laundry\n      neighbourhood {\n        id\n        name\n        city\n      }\n      street\n      location {\n        lat\n        lng\n      }\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n          name\n        }\n      }\n      status\n      availability\n      landlord {\n        id\n        name\n        avatarUrl\n      }\n      isMine\n      publishedAt\n    }\n  }\n"): typeof import('./graphql').ListingPageDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

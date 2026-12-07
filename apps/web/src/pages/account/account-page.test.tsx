@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type Role } from '@wr/shared';
 
-import { reply, SIGNED_OUT, stubApi } from '../../test/api';
+import { EMPTY_HOME_PAGE, reply, SIGNED_OUT, stubApi } from '../../test/api';
 import { renderRoute } from '../../test/render';
 import { NEWCOMER, signedInAs, TENANT } from '../../test/viewers';
 
@@ -18,7 +18,7 @@ describe('account page', () => {
     renderRoute('/account');
 
     expect(await main().findByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
-    expect(document.title).toBe('Your account · Waterloo Rentals (demo)');
+    expect(document.title).toBe('Your account · Waterloo Rentals');
     const profile = within(main().getByRole('region', { name: 'Profile' }));
     expect(profile.getByText('Priya Raman')).toBeVisible();
     expect(profile.getByText('priya.raman@example.com')).toBeVisible();
@@ -32,7 +32,7 @@ describe('account page', () => {
     stubApi({ Viewer: signedInAs({ ...TENANT, isDemo: true }) });
     renderRoute('/account');
 
-    expect(await main().findByText(/A demo account from the developer sign-in/)).toBeVisible();
+    expect(await main().findByText(/A developer account from the local sign-in/)).toBeVisible();
   });
 
   it('switches role, says so, and offers to switch back', async () => {
@@ -89,7 +89,7 @@ describe('account page', () => {
     const api = stubApi({
       Viewer: signedInAs(TENANT),
       SignOut: reply.data({ signOut: true }),
-      HomeNeighbourhoods: reply.data({ neighbourhoods: [] }),
+      ...EMPTY_HOME_PAGE,
     });
     const { router } = renderRoute('/account');
 
@@ -108,7 +108,7 @@ describe('account page', () => {
     stubApi({
       Viewer: signedInAs(TENANT),
       SignOut: reply.error('UNAUTHENTICATED', 'Sign in to do this.'),
-      HomeNeighbourhoods: reply.data({ neighbourhoods: [] }),
+      ...EMPTY_HOME_PAGE,
     });
     const { router } = renderRoute('/account');
 

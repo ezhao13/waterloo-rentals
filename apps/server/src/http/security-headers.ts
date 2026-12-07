@@ -5,7 +5,7 @@
  */
 
 /** Hosts the browser may load images from: map tiles and Google avatars. */
-export const IMAGE_HOSTS = ['https://*.basemaps.cartocdn.com', 'https://lh3.googleusercontent.com'];
+export const IMAGE_HOSTS = ['https://tile.openstreetmap.org', 'https://lh3.googleusercontent.com'];
 
 export function contentSecurityPolicy(options: { upgradeInsecure: boolean }): string {
   const directives: Array<[string, string[]]> = [

@@ -47,6 +47,14 @@ export const reply = {
 
 export const SIGNED_OUT = reply.data({ me: null });
 
+/** An empty home page, for tests that only pass through it (e.g. after signing out). */
+export const EMPTY_HOME_PAGE: Record<string, StubReply> = {
+  HomeNeighbourhoods: reply.data({ neighbourhoods: [] }),
+  HomeListings: reply.data({
+    listings: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+  }),
+};
+
 const OPERATION_NAME = /\b(?:query|mutation|subscription)\s+(\w+)/;
 
 function requestUrl(input: Parameters<typeof fetch>[0]): URL {

@@ -1,0 +1,241 @@
+/*
+ * Phones: title block, the lease panel, then the details. From 64rem the details take two
+ * thirds of the width and the lease panel stays beside them in the last third.
+ */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'header'
+    'panel'
+    'details';
+  gap: var(--space-8);
+}
+
+.header {
+  grid-area: header;
+}
+
+.panel {
+  grid-area: panel;
+}
+
+.details {
+  grid-area: details;
+}
+
+/* Stacks spaced with margins, not grid gaps, so an absent item leaves no gap. */
+.header > * + * {
+  margin-top: var(--space-3);
+}
+
+.kicker {
+  color: var(--brick);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 40rem;
+  font-size: var(--text-2xl);
+  overflow-wrap: break-word;
+}
+
+.kind {
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+.owner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.header > .owner {
+  margin-top: var(--space-5);
+}
+
+.ownerNotice {
+  align-self: stretch;
+  max-width: var(--measure);
+}
+
+.details > * + * {
+  margin-top: var(--space-10);
+}
+
+.section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.section > * + * {
+  margin-top: var(--space-5);
+}
+
+.section h2 {
+  font-size: var(--text-2xl);
+}
+
+.prose {
+  max-width: var(--measure);
+  overflow-wrap: break-word;
+}
+
+.prose > p + p {
+  margin-top: var(--space-4);
+}
+
+/* Ledger rows: label, then the plain-words answer, hairlines between. */
+.ledger {
+  max-width: var(--measure);
+  border-top: 1px solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.row dt {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.street {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  overflow-wrap: break-word;
+}
+
+.area {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.distances > * + * {
+  margin-top: var(--space-3);
+}
+
+.subheading {
+  font-size: var(--text-xl);
+}
+
+.note {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.distanceList {
+  max-width: var(--measure);
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+/* Phones: the distance above the walk, both flush right. Wider: side by side, in columns. */
+.distance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.figures {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.walk {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* Loading state: the same areas, with bars where the text will be. */
+.skeletonStack {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.skeletonStack > * + *,
+.skeletonSection > * + * {
+  margin-top: 0;
+}
+
+.skeletonPanel {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.skeletonSection {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 40rem) {
+  .title {
+    font-size: var(--text-3xl);
+  }
+
+  .row {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .figures {
+    grid-template-columns: 5rem 7.5rem;
+    column-gap: var(--space-4);
+  }
+}
+
+@media (min-width: 64rem) {
+  .page {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'header panel'
+      'details panel';
+    gap: var(--space-10) var(--space-12);
+  }
+
+  .panel {
+    align-self: start;
+  }
+}
+
+/* Sticky only when the whole panel fits on screen; otherwise its foot would be unreachable. */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .panel {
+    position: sticky;
+    top: var(--space-6);
+  }
+}

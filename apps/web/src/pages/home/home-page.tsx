@@ -1,6 +1,7 @@
 import { pageTitle } from '../../lib/errors';
 import styles from './home-page.module.css';
 import { NeighbourhoodDistances } from './neighbourhood-distances';
+import { NewestListings } from './newest-listings';
 
 export function HomePage() {
   return (
@@ -15,7 +16,10 @@ export function HomePage() {
           twelve months.
         </p>
       </header>
-      <NeighbourhoodDistances />
+      <div className={styles.sections}>
+        <NewestListings />
+        <NeighbourhoodDistances />
+      </div>
     </>
   );
 }
