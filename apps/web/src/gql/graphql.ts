@@ -63,6 +63,34 @@ export type Role =
   | 'LANDLORD'
   | 'TENANT';
 
+export type SearchFiltersInput = {
+  furnished?: boolean | null | undefined;
+  inUnitLaundry?: boolean | null | undefined;
+  leaseMonths?: number | null | undefined;
+  maxBedrooms?: number | null | undefined;
+  maxDistanceKm?: number | null | undefined;
+  maxRentCents?: number | null | undefined;
+  minBathrooms?: number | null | undefined;
+  minBedrooms?: number | null | undefined;
+  minRentCents?: number | null | undefined;
+  moveInFrom?: string | null | undefined;
+  moveInTo?: string | null | undefined;
+  near?: LandmarkId | null | undefined;
+  parking?: boolean | null | undefined;
+  petsAllowed?: boolean | null | undefined;
+  semanticQuery?: string | null | undefined;
+  sort?: SearchSort | null | undefined;
+  type?: ListingType | null | undefined;
+  utilitiesIncluded?: boolean | null | undefined;
+};
+
+export type SearchSort =
+  | 'DISTANCE'
+  | 'NEWEST'
+  | 'PRICE_ASC'
+  | 'PRICE_DESC'
+  | 'RELEVANCE';
+
 export type ListingRowFragment = { id: string, title: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, utilitiesIncluded: boolean, laundry: Laundry, parking: boolean, petsAllowed: boolean, availability: Availability, neighbourhood: { id: string, name: string, city: string }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, shortName: string } }> };
 
 export type ViewerFieldsFragment = { id: string, name: string, email: string, avatarUrl: string | null, role: Role | null, isDemo: boolean };
@@ -96,6 +124,14 @@ export type HomeListingsQueryVariables = Exact<{
 
 
 export type HomeListingsQuery = { listings: { edges: Array<{ cursor: string, node: { id: string, title: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, utilitiesIncluded: boolean, laundry: Laundry, parking: boolean, petsAllowed: boolean, availability: Availability, neighbourhood: { id: string, name: string, city: string }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, shortName: string } }> } }>, pageInfo: { hasNextPage: boolean, endCursor: string | null } } };
+
+export type SearchRentalsQueryVariables = Exact<{
+  query?: string | null | undefined;
+  filters?: SearchFiltersInput | null | undefined;
+}>;
+
+
+export type SearchRentalsQuery = { search: { notice: string | null, filters: { minBedrooms: number | null, maxBedrooms: number | null, minBathrooms: number | null, minRentCents: number | null, maxRentCents: number | null, type: ListingType | null, near: LandmarkId | null, maxDistanceKm: number | null, furnished: boolean | null, petsAllowed: boolean | null, utilitiesIncluded: boolean | null, parking: boolean | null, inUnitLaundry: boolean | null, leaseMonths: number | null, moveInFrom: string | null, moveInTo: string | null, semanticQuery: string | null, sort: SearchSort | null }, hits: Array<{ listing: { id: string, title: string, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, rentCents: number, availableFrom: string, leaseMonths: number, furnished: boolean, utilitiesIncluded: boolean, laundry: Laundry, parking: boolean, petsAllowed: boolean, availability: Availability, neighbourhood: { id: string, name: string, city: string }, distances: Array<{ km: number, walkMinutes: number, landmark: { id: LandmarkId, shortName: string } }> } }> } };
 
 export type LandlordListingFieldsFragment = { id: string, title: string, status: ListingStatus, availability: Availability, type: ListingType, propertyKind: PropertyKind, bedrooms: number, bathrooms: number, laundry: Laundry, rentCents: number, availableFrom: string, leaseMonths: number, neighbourhood: { id: string, name: string } };
 
@@ -313,6 +349,67 @@ export const HomeListingsDocument = new TypedDocumentString(`
     }
   }
 }`) as unknown as TypedDocumentString<HomeListingsQuery, HomeListingsQueryVariables>;
+export const SearchRentalsDocument = new TypedDocumentString(`
+    query SearchRentals($query: String, $filters: SearchFiltersInput) {
+  search(query: $query, filters: $filters) {
+    notice
+    filters {
+      minBedrooms
+      maxBedrooms
+      minBathrooms
+      minRentCents
+      maxRentCents
+      type
+      near
+      maxDistanceKm
+      furnished
+      petsAllowed
+      utilitiesIncluded
+      parking
+      inUnitLaundry
+      leaseMonths
+      moveInFrom
+      moveInTo
+      semanticQuery
+      sort
+    }
+    hits {
+      listing {
+        ...ListingRow
+      }
+    }
+  }
+}
+    fragment ListingRow on Listing {
+  id
+  title
+  type
+  propertyKind
+  bedrooms
+  bathrooms
+  rentCents
+  availableFrom
+  leaseMonths
+  furnished
+  utilitiesIncluded
+  laundry
+  parking
+  petsAllowed
+  availability
+  neighbourhood {
+    id
+    name
+    city
+  }
+  distances {
+    km
+    walkMinutes
+    landmark {
+      id
+      shortName
+    }
+  }
+}`) as unknown as TypedDocumentString<SearchRentalsQuery, SearchRentalsQueryVariables>;
 export const LandlordListingsDocument = new TypedDocumentString(`
     query LandlordListings {
   myListings {

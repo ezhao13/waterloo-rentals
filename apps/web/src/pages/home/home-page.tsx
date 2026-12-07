@@ -2,8 +2,12 @@ import { pageTitle } from '../../lib/errors';
 import styles from './home-page.module.css';
 import { NeighbourhoodDistances } from './neighbourhood-distances';
 import { NewestListings } from './newest-listings';
+import { RentalSearch } from './rental-search';
+import { useSearchParams } from 'react-router';
 
 export function HomePage() {
+  const [params] = useSearchParams();
+  const searching = Boolean(params.get('q')) || params.has('filters');
   return (
     <>
       <title>{pageTitle()}</title>
@@ -16,10 +20,13 @@ export function HomePage() {
           twelve months.
         </p>
       </header>
-      <div className={styles.sections}>
-        <NewestListings />
-        <NeighbourhoodDistances />
-      </div>
+      <RentalSearch />
+      {!searching && (
+        <div className={styles.sections}>
+          <NewestListings />
+          <NeighbourhoodDistances />
+        </div>
+      )}
     </>
   );
 }
