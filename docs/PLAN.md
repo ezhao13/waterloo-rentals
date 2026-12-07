@@ -7,9 +7,9 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 | | |
 |---|---|
 | **Current milestone** | M3 — listings and demo data |
-| **Last updated** | 2026-12-03 |
-| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 so far: listings API (T3.1), demo seed and embeddings backfill (T3.2) |
-| **Next step** | T3.3 web listing page (read the M3 notes below first) |
+| **Last updated** | 2026-12-07 |
+| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor |
+| **Next step** | T4.2 wire the OpenAI parser to the existing shared filter schema |
 | **Blocked on owner** | Nothing (accounts are needed only for the live deploy; local dev and CI run without keys) |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
@@ -84,8 +84,8 @@ Notes carried forward from M2:
 ### M3 — Listings and demo data
 - [x] T3.1 `cdf0381` `a01297f` `54a546b` `02c651f` Listings repository/service/resolvers: `listing`, `listings` (cursor pagination), `myListings`, create/update/setStatus with ownership; availability derivation; landmark distances; integration tests.
 - [x] T3.2 `bef4714` `d0ecb97` Seed: fictional demo landlords + ~50 realistic Waterloo listings (terms computed from today), embeddings when `OPENAI_API_KEY` is set; `npm run db:seed`; backfill script for embeddings.
-- [ ] T3.3 Web: floor-plan generator, listing rows, listing page (facts, plan, lazy map, term, deposit, availability). DevTools check.
-- [ ] T3.4 Web: landlord dashboard + listing editor (shared Zod validation, server error mapping). DevTools check.
+- [x] T3.3 `ab0f73d` `8fec70a` Web: floor-plan generator, listing rows, listing page (facts, plan, lazy map, term, deposit, availability). DevTools check.
+- [x] T3.4 `b03cc32` Web: landlord dashboard + listing editor (shared Zod validation, server error mapping). DevTools check.
 - **Checkpoint M3:** browse and manage listings end to end; push.
 
 Notes carried forward from M3:
@@ -101,7 +101,7 @@ Notes carried forward from M3:
 - Ownership, not the current role, decides who sees a draft. A landlord who switched to tenant still sees their drafts via `listing(id)` but can't edit them (the RBAC object-level table pins this).
 
 ### M4 — AI search
-- [ ] T4.1 Filter sanitizing + keyword fallback parser (unit tests incl. injection-style inputs).
+- [x] T4.1 (shared package in M1) Filter sanitizing + keyword fallback parser (unit tests incl. injection-style inputs).
 - [ ] T4.2 OpenAI function-calling parser (forced strict tool call, timeout) + embeddings client; msw contract tests.
 - [ ] T4.3 Kysely search query: hard filters, bound haversine distance, pgvector ranking; unit test asserts parameterization; integration test asserts ranking.
 - [ ] T4.4 Redis caching (parse, embedding, results with listings-version) + AI rate limits + daily budget + graceful fallback; integration tests.
@@ -173,3 +173,5 @@ Notes carried forward from M3:
     - dev sign-in rows stacking on phones.
   - Sign-out from a signed-in-only page raced the guard's redirect to /sign-in. It is now fixed with `navigate('/', { flushSync: true })` and the DOM `RouterProvider`.
 - 2026-12-03 — T3.1 done in four commits (`cdf0381`…`02c651f`); the two in-between states were type-checked and tested on their own in a scratch worktree. Mutation-tested by hand: breaking the keyset comparison or the hold-expiry comparison fails the integration suite. Full gate green: 199 unit/web tests, 224 integration tests, build.
+
+- 2026-12-07 ? M3 complete. Checked four public listing types, Home, About, sign-in, the landlord dashboard and the new/edit forms in Chrome at 320, 375, 768 and 1280 px. Created, edited, published and archived a local listing. The built listing page loaded OpenStreetMap tiles under the shared CSP. Form validation loads with the editor, reducing the initial JS bundle from 529 to 436 kB. The sample disclosure is beside the listing deposit. Put test-card instructions there when adding Reserve in M5.
