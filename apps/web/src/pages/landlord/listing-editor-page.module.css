@@ -1,0 +1,34 @@
+.page {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 44rem;
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  max-width: var(--measure);
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+}
+
+/* Matches the form's first section: a heavy rule, a heading, then fields. */
+.skeleton {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--ink);
+}
+
+.skeletonField {
+  display: grid;
+  gap: var(--space-2);
+}

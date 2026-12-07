@@ -21,6 +21,7 @@ export function ChoiceList<T extends string>({
   onChange,
   error,
   firstInputRef,
+  announceError = true,
 }: {
   legend: ReactNode;
   name: string;
@@ -30,6 +31,11 @@ export function ChoiceList<T extends string>({
   error?: string | null;
   /** For moving focus to the group, e.g. after a failed submit. */
   firstInputRef?: Ref<HTMLInputElement>;
+  /**
+   * Speak the error as soon as it appears. Turn off in forms with an error summary, which
+   * announces every problem at once; the message stays tied to the group either way.
+   */
+  announceError?: boolean;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -41,7 +47,7 @@ export function ChoiceList<T extends string>({
     >
       <legend className={styles.legend}>{legend}</legend>
       {error ? (
-        <p id={errorId} className={styles.error} role="alert">
+        <p id={errorId} className={styles.error} role={announceError ? 'alert' : undefined}>
           {error}
         </p>
       ) : null}

@@ -1,0 +1,33 @@
+/* Set off like a Notice, with a heavier brick rule: this is what stopped the form. */
+.summary {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  border: 1px solid var(--brick);
+  border-left-width: 4px;
+  background: var(--paper-raised);
+}
+
+.title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--ink-soft);
+}
+
+.link {
+  color: var(--brick);
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--brick-dark);
+  text-decoration-thickness: 2px;
+}

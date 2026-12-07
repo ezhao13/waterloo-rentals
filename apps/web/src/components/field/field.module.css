@@ -1,0 +1,158 @@
+/*
+ * Form fields: label, hint, error, control. Controls are flat paper with a field-coloured
+ * border (3:1 against the paper) and the site's ink focus ring.
+ */
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.hint {
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  max-width: var(--measure);
+  color: var(--brick);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+/* A field with a problem gets a brick rule down its left edge as well as the words. */
+.invalid {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--brick);
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  line-height: var(--leading-snug);
+  transition: border-color var(--duration) ease;
+}
+
+.control:hover {
+  border-color: var(--ink);
+}
+
+.control:focus-visible {
+  border-color: var(--ink);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--brick);
+  box-shadow: inset 0 0 0 1px var(--brick);
+}
+
+.short {
+  max-width: 12rem;
+}
+
+.medium {
+  max-width: 22rem;
+}
+
+.textarea {
+  display: block;
+  min-height: 12rem;
+  resize: vertical;
+  line-height: var(--leading-body);
+}
+
+/* Prefix ("$") joined to the input like a printed form's box. */
+.affixed {
+  display: flex;
+  min-width: 0;
+}
+
+.prefix {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-border);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--paper-sunken);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+.affixed .control {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.selectWrap {
+  position: relative;
+  min-width: 0;
+}
+
+/* The arrow is drawn with borders, so it survives forced-colours mode. */
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select {
+  padding-right: var(--space-10);
+  appearance: none;
+  cursor: pointer;
+}
+
+.count {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.countOver {
+  color: var(--brick);
+  font-weight: 600;
+}
+
+.checkbox {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.box {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--brick);
+  cursor: pointer;
+}
+
+.checkboxText {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.checkboxLabel {
+  line-height: var(--leading-snug);
+  cursor: pointer;
+}

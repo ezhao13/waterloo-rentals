@@ -173,6 +173,13 @@ function AccountMenu({
           </p>
         </div>
         <ul className={styles.links}>
+          {viewer.role === 'LANDLORD' ? (
+            <li>
+              <NavLink to="/landlord" end className={styles.link}>
+                Your listings
+              </NavLink>
+            </li>
+          ) : null}
           <li>
             <NavLink to="/account" end className={styles.link}>
               Your account
