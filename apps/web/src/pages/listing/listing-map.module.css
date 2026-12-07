@@ -1,0 +1,68 @@
+/*
+ * Leaflet, restyled to sit on the page: no drop shadows, ink-on-paper controls, the site's
+ * fonts. The frame around it (size, border, stacking context) belongs to location-map.
+ * Selectors carry an extra class so they win over leaflet.css whatever order the CSS loads in.
+ */
+.map {
+  width: 100%;
+  height: 100%;
+  background: var(--paper-sunken);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+}
+
+/*
+ * OpenStreetMap's standard style is bright and busy; take the colour out and soften it so the
+ * map reads as newsprint and the brick circle is the only colour on it.
+ */
+.map :global(.leaflet-pane.leaflet-tile-pane) {
+  filter: grayscale(1) sepia(0.12) contrast(0.82) brightness(1.06);
+}
+
+.map :global(.leaflet-control-zoom.leaflet-bar) {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: none;
+  background-clip: border-box;
+}
+
+.map :global(.leaflet-control-zoom.leaflet-bar a) {
+  width: 2rem;
+  height: 2rem;
+  border-bottom-color: var(--rule);
+  border-radius: 0;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 2rem;
+}
+
+.map :global(.leaflet-control-zoom.leaflet-bar a:last-child) {
+  border-bottom: none;
+}
+
+.map :global(.leaflet-control-zoom.leaflet-bar a:hover) {
+  background: var(--paper-sunken);
+}
+
+.map :global(.leaflet-control-zoom.leaflet-bar a.leaflet-disabled) {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+/* Opaque, so the credit reads at full contrast over any tile. */
+.map :global(.leaflet-control-container .leaflet-control-attribution) {
+  padding: 0 var(--space-1);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.map :global(.leaflet-control-container .leaflet-control-attribution a) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}

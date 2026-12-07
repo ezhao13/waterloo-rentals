@@ -17,9 +17,20 @@
   font-size: var(--text-lg);
 }
 
+/* The page's departments, each opened by its own rule. */
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
 @media (min-width: 48rem) {
   .masthead {
     padding-bottom: var(--space-16);
+  }
+
+  .sections {
+    gap: var(--space-16);
   }
 
   .lead {

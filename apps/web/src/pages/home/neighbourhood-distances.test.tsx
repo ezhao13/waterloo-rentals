@@ -19,6 +19,11 @@ function neighbourhood(id: string, name: string, uwKm: number, uwMinutes: number
   };
 }
 
+/** The newest-listings section shares the page; it has nothing to show here. */
+const NO_LISTINGS = reply.data({
+  listings: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+});
+
 const DATA: HomeNeighbourhoodsQuery = {
   neighbourhoods: [
     neighbourhood('doon', 'Doon', 14.94, 187),
@@ -29,12 +34,13 @@ const DATA: HomeNeighbourhoodsQuery = {
 
 describe('home page neighbourhood distances', () => {
   it('shows a loading state, then rows ordered by distance to UW', async () => {
-    stubApi({ HomeNeighbourhoods: reply.data(DATA) });
+    stubApi({ HomeNeighbourhoods: reply.data(DATA), HomeListings: NO_LISTINGS });
     renderRoute('/');
 
-    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent(
-      'Loading neighbourhoods',
-    );
+    const section = screen.getByRole('region', {
+      name: 'How far each neighbourhood is from campus',
+    });
+    expect(within(section).getByRole('status')).toHaveTextContent('Loading neighbourhoods');
 
     const table = await screen.findByRole('table', {
       name: 'How far each neighbourhood is from campus',
@@ -59,6 +65,7 @@ describe('home page neighbourhood distances', () => {
         { retryAfterSeconds: 30 },
         429,
       ),
+      HomeListings: NO_LISTINGS,
     });
     renderRoute('/');
 

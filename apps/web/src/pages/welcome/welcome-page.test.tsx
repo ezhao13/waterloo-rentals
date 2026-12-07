@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type Role } from '@wr/shared';
 
-import { reply, stubApi } from '../../test/api';
+import { EMPTY_HOME_PAGE, reply, stubApi } from '../../test/api';
 import { renderRoute } from '../../test/render';
 import { NEWCOMER, signedInAs, TENANT } from '../../test/viewers';
 
@@ -22,7 +22,7 @@ describe('welcome page', () => {
     renderRoute('/welcome');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Sam' })).toBeVisible();
-    expect(document.title).toBe('Welcome · Waterloo Rentals (demo)');
+    expect(document.title).toBe('Welcome · Waterloo Rentals');
     const group = screen.getByRole('group', { name: 'How will you use Waterloo Rentals?' });
     expect(
       within(group).getByRole('radio', { name: 'I’m looking for a place' }),
@@ -58,14 +58,17 @@ describe('welcome page', () => {
     await user.click(await screen.findByRole('radio', { name: 'I’m letting a place' }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'About this demo' })).toHaveFocus();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'About Waterloo Rentals' }),
+    ).toHaveFocus();
     expect(router.state.location.pathname).toBe('/about');
     expect(api.calls('ChooseRole')).toEqual([{ role: 'LANDLORD' }]);
   });
 
   it('goes home rather than to another site', async () => {
     const user = userEvent.setup();
-    newcomerServer().set('HomeNeighbourhoods', reply.data({ neighbourhoods: [] }));
+    const api = newcomerServer();
+    for (const [operation, handler] of Object.entries(EMPTY_HOME_PAGE)) api.set(operation, handler);
     const { router } = renderRoute('/welcome?returnTo=https%3A%2F%2Fevil.example');
 
     await user.click(await screen.findByRole('radio', { name: 'I’m looking for a place' }));
@@ -91,7 +94,7 @@ describe('welcome page', () => {
     stubApi({ Viewer: signedInAs(TENANT) });
     const { router } = renderRoute('/welcome?returnTo=%2Fabout');
 
-    await screen.findByRole('heading', { level: 1, name: 'About this demo' });
+    await screen.findByRole('heading', { level: 1, name: 'About Waterloo Rentals' });
     expect(router.state.location.pathname).toBe('/about');
   });
 

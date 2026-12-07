@@ -12,7 +12,7 @@ export function describeError(error: unknown): string {
   return 'Something went wrong on our side. Try again in a moment.';
 }
 
-/** `pageTitle('About this demo')` → "About this demo · Waterloo Rentals (demo)". */
+/** `pageTitle('About')` → "About · Waterloo Rentals". */
 export function pageTitle(page?: string): string {
-  return page ? `${page} · Waterloo Rentals (demo)` : 'Waterloo Rentals (demo)';
+  return page ? `${page} · Waterloo Rentals` : 'Waterloo Rentals';
 }

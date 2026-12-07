@@ -1,0 +1,190 @@
+/*
+ * A listing as a classified ad on a ruled sheet: plan | particulars | rent, a hairline under
+ * each row. Phones: a small plan on the left, the particulars beside it and the rent under them.
+ * The list that holds the rows draws the heavy rule above the first one.
+ */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-areas:
+    'plan body'
+    'plan side';
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.plan {
+  grid-area: plan;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: var(--space-1);
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  /* Titles are written by landlords: a long word must wrap, not widen the row. */
+  overflow-wrap: break-word;
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* The whole row is the link's hit area. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Ring the row, not just the title, so it's clear what the keyboard is on. */
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.kicker {
+  order: -1;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.place {
+  color: var(--ink-soft);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.facts {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.term {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+/* Rent and any availability mark: one line under the particulars on phones. */
+.side {
+  grid-area: side;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.rent {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+}
+
+.perMonth {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.onHold {
+  background: var(--amber-tint);
+  color: var(--amber);
+}
+
+.reserved {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+
+/* Loading: the same grid with grey bars where the text will be. */
+.skeleton .plan {
+  background: var(--paper-sunken);
+}
+
+.skeleton .body {
+  gap: var(--space-2);
+  padding-top: 0.125rem;
+}
+
+.skeletonKicker {
+  margin-bottom: var(--space-1);
+}
+
+@media (min-width: 40rem) {
+  .row {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    grid-template-areas: 'plan body side';
+    column-gap: var(--space-5);
+    padding-block: var(--space-5);
+  }
+
+  .plan {
+    width: 7rem;
+    height: 7rem;
+    padding: var(--space-2);
+  }
+
+  .title {
+    font-size: var(--text-xl);
+  }
+
+  /* A column of figures down the right edge, like the prices in a classifieds page. */
+  .side {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    text-align: right;
+  }
+
+  .price {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .rent {
+    font-size: var(--text-2xl);
+  }
+}

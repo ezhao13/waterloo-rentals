@@ -164,5 +164,7 @@
   .intro {
     position: sticky;
     top: var(--space-6);
+    /* A stretched grid item fills its row and has nowhere to stick. */
+    align-self: start;
   }
 }
