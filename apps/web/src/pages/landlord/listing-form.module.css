@@ -1,0 +1,66 @@
+/*
+ * The listing form: four ruled sections, one column of fields. Sections are spaced with
+ * margins rather than a grid gap, so the error summary takes no room until it is shown.
+ */
+.form > * + * {
+  margin-top: var(--space-12);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--ink);
+}
+
+.heading {
+  font-size: var(--text-2xl);
+}
+
+/*
+ * ChoiceList's legend is sized for a page that asks one question; here it is one field among
+ * many, so it reads like the other labels.
+ */
+.choices {
+  max-width: var(--measure);
+}
+
+.choices legend {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: normal;
+}
+
+/* Like an invalid field: a brick rule down the left edge, as well as the words. */
+.invalid {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--brick);
+}
+
+.choices li > label {
+  padding-block: var(--space-3);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-weight: 500;
+}
