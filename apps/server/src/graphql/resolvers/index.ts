@@ -3,6 +3,7 @@ import { LANDMARKS, NEIGHBOURHOODS } from '@wr/shared';
 import { clearedCookie, setCookie } from '../../auth/cookies.js';
 import { revokeSession } from '../../auth/sessions.js';
 import { landmarkDistances } from '../../modules/geo/distances.js';
+import { searchRentals } from '../../modules/search/service.js';
 import { setUserRole } from '../../modules/users/users.js';
 import { unauthenticated } from '../errors.js';
 import type { Resolvers } from '../generated/resolvers-types.js';
@@ -27,6 +28,7 @@ export const resolvers: Resolvers = {
     landmarks: () => Object.values(LANDMARKS),
     neighbourhoods: () => [...NEIGHBOURHOODS],
     ...listingQueries,
+    search: (_parent, args, { deps, clientKey }) => searchRentals(deps, clientKey, args),
   },
 
   Mutation: {

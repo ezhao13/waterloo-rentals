@@ -19,13 +19,13 @@ export interface Embedder {
 /** Embeddings through the OpenAI API (or a compatible fake at `baseUrl`). */
 export function createOpenAIEmbedder(
   openai: NonNullable<Config['openai']>,
-  { timeoutMs = 15_000 }: { timeoutMs?: number } = {},
+  { timeoutMs = 15_000, maxRetries = 2 }: { timeoutMs?: number; maxRetries?: number } = {},
 ): Embedder {
   const client = new OpenAI({
     apiKey: openai.apiKey,
     baseURL: openai.baseUrl ?? undefined,
     timeout: timeoutMs,
-    maxRetries: 2,
+    maxRetries,
   });
   const model = openai.embeddingModel;
   return {
@@ -39,8 +39,8 @@ export function createOpenAIEmbedder(
       });
       const vectors: (number[] | undefined)[] = new Array<undefined>(texts.length);
       for (const item of response.data) vectors[item.index] = item.embedding;
-      return vectors.map((vector, i) => {
-        if (vector?.length !== EMBEDDING_DIMENSIONS) {
+      return Array.from(vectors, (vector, i) => {
+        if (vector?.length !== EMBEDDING_DIMENSIONS || !vector.every(Number.isFinite)) {
           throw new Error(
             `embedding ${i} from ${model} has ${vector?.length ?? 'no'} dimensions, expected ${EMBEDDING_DIMENSIONS}`,
           );

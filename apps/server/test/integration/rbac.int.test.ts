@@ -80,10 +80,9 @@ const ALLOWED_ERRORS: Record<string, string[]> = {
   'Mutation.setListingStatus': ['NOT_FOUND'],
 };
 
-/** Resolvers that land in later milestones (M4 search, M5 bookings). Until then
+/** Resolvers that land in M5 (bookings). Until then
  * an allowed caller only has to get past the access check. */
 const NOT_BUILT_YET = new Set([
-  'Query.search',
   'Query.landlordBookings',
   'Query.myBookings',
   'Query.booking',
