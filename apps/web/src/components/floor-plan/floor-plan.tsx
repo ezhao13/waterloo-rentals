@@ -113,7 +113,7 @@ function FloorDrawing({
   className?: string;
 }) {
   const thickness = detail ? { exterior: 0.2, interior: 0.08 } : { exterior: 0.32, interior: 0.14 };
-  const runs = wallRuns(floor, thickness);
+  const runs = wallRuns(floor, thickness, { cut: detail });
   const width = floor.width + 2 * MARGIN;
   const height = floor.height + 2 * MARGIN;
   const a11y = label
@@ -192,9 +192,16 @@ function FloorDrawing({
   );
 }
 
-/** A small, unlabelled drawing of the main floor for listing rows. Decorative. */
+/**
+ * A small, unlabelled drawing for listing rows: the main floor, or the floor with the room for
+ * rent on it. Decorative.
+ */
 export function FloorPlanThumbnail({ facts, className }: { facts: PlanFacts; className?: string }) {
-  const floor = useMemo(() => generatePlan(facts).floors[0], [facts]);
+  // The floor with the room for rent on it, so a private room's thumbnail always shows it.
+  const floor = useMemo(() => {
+    const { floors } = generatePlan(facts);
+    return floors.find((f) => f.rooms.some((room) => room.yours)) ?? floors[0];
+  }, [facts]);
   if (!floor) return null;
   return (
     <FloorDrawing

@@ -53,10 +53,13 @@ function along(a: Point, b: Point): { id: string; span: Interval } | null {
  * The walls of a floor: every room edge, merged where rooms share a wall, with doorways,
  * openings and windows cut out. Each run is extended by half the wall's thickness at ends that
  * meet another wall (so corners close) but not at ends that frame a doorway or window.
+ * With `cut: false` (thumbnails, too small to draw doors and windows) the walls stay whole
+ * rather than showing unexplained gaps.
  */
 export function wallRuns(
   floor: Floor,
   thickness: { exterior: number; interior: number },
+  { cut = true }: { cut?: boolean } = {},
 ): WallRun[] {
   const lines = new Map<string, { axis: 'h' | 'v'; at: number; spans: Interval[] }>();
   const add = (axis: 'h' | 'v', at: number, span: Interval) => {
@@ -73,11 +76,13 @@ export function wallRuns(
   }
 
   const cuts = new Map<string, Interval[]>();
-  const segments = [
-    ...floor.doors.map((door) => [door.hinge, door.jamb] as const),
-    ...floor.openings.map((opening) => [opening.a, opening.b] as const),
-    ...floor.windows.map((window) => [window.a, window.b] as const),
-  ];
+  const segments = !cut
+    ? []
+    : [
+        ...floor.doors.map((door) => [door.hinge, door.jamb] as const),
+        ...floor.openings.map((opening) => [opening.a, opening.b] as const),
+        ...floor.windows.map((window) => [window.a, window.b] as const),
+      ];
   for (const [a, b] of segments) {
     const wall = along(a, b);
     if (wall) cuts.set(wall.id, [...(cuts.get(wall.id) ?? []), wall.span]);
