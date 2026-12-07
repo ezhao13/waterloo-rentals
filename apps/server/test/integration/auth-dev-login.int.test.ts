@@ -37,7 +37,7 @@ describe('POST /api/auth/dev-login (enabled)', () => {
     expect(res.headers['cache-control']).toBe('no-store');
     expect(setCookies(res).get('wr_session')).toMatchObject({ httpOnly: true, sameSite: 'lax' });
     expect(await viewer(cookieHeader(res, 'wr_session'))).toMatchObject({
-      name: 'Demo Tenant',
+      name: 'Local Tenant',
       email: `demo-tenant@${DEV_EMAIL_DOMAIN}`,
       role: 'TENANT',
       isDemo: true,

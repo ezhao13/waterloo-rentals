@@ -94,7 +94,7 @@ describe('RequireViewer', () => {
       'href',
       '/account',
     );
-    expect(document.title).toBe('For landlords · Waterloo Rentals (demo)');
+    expect(document.title).toBe('For landlords · Waterloo Rentals');
   });
 
   it('says when it can’t tell who is signed in, and recovers on retry', async () => {

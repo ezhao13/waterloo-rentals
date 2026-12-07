@@ -68,8 +68,7 @@ function WrongRole({ viewer, required }: { viewer: Viewer; required: Role }) {
     >
       <p>
         {current ? `You’re using the site as a ${current.one}. ` : null}
-        This is a demo, so you can switch to being a {needed.one} from your account page and come
-        back.
+        You can switch to being a {needed.one} from your account page and come back.
       </p>
     </MessagePage>
   );

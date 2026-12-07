@@ -56,7 +56,7 @@ export async function setUserRole(
  */
 export const DEV_EMAIL_DOMAIN = 'dev.waterloo-rentals.test';
 
-const ROLE_NAMES: Record<Role, string> = { TENANT: 'Demo Tenant', LANDLORD: 'Demo Landlord' };
+const ROLE_NAMES: Record<Role, string> = { TENANT: 'Local Tenant', LANDLORD: 'Local Landlord' };
 
 /**
  * Finds or creates the demo account for `handle` and gives it exactly `role`
@@ -66,7 +66,7 @@ export async function upsertDevUser(
   db: Db,
   input: { handle: string; role: Role | null },
 ): Promise<UserRow | undefined> {
-  const name = input.role ? ROLE_NAMES[input.role] : 'Demo User';
+  const name = input.role ? ROLE_NAMES[input.role] : 'Local User';
   return db
     .insertInto('users')
     .values({

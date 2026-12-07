@@ -16,21 +16,28 @@ function header() {
 }
 
 describe('site shell', () => {
-  it('labels the site as a demo on every page and offers a skip link', async () => {
+  it('reads as an ordinary site (no notice on every page) and offers a skip link', async () => {
     stubApi();
     renderRoute('/about');
 
-    expect(screen.getByRole('complementary', { name: 'Demo notice' })).toHaveTextContent(
-      'Listings and landlords are fictional, and payments run in Stripe test mode.',
-    );
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('About this demo');
-    expect(document.title).toBe('About this demo · Waterloo Rentals (demo)');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'About Waterloo Rentals',
+    );
+    expect(document.title).toBe('About · Waterloo Rentals');
+    // Only listing pages say the places are samples; the shell never does.
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/\bdemo\b|fictional|test mode/i);
   });
 
   it('marks the current page in the navigation and moves focus to the new heading', async () => {
-    stubApi({ HomeNeighbourhoods: reply.data({ neighbourhoods: [] }) });
+    stubApi({
+      HomeNeighbourhoods: reply.data({ neighbourhoods: [] }),
+      HomeListings: reply.data({
+        listings: { edges: [], pageInfo: { hasNextPage: false, endCursor: null } },
+      }),
+    });
     renderRoute('/');
     const nav = screen.getByRole('navigation', { name: 'Main' });
     // A fresh page load leaves focus at the top, so the first Tab reaches the skip link.
@@ -41,12 +48,15 @@ describe('site shell', () => {
       'page',
     );
 
-    await userEvent.click(within(nav).getByRole('link', { name: 'About this demo' }));
+    await userEvent.click(within(nav).getByRole('link', { name: 'About' }));
 
-    const heading = await screen.findByRole('heading', { level: 1, name: 'About this demo' });
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'About Waterloo Rentals',
+    });
     expect(heading).toHaveFocus();
     expect(within(nav).getByRole('link', { name: 'Search' })).not.toHaveAttribute('aria-current');
-    expect(within(nav).getByRole('link', { name: 'About this demo' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'About' })).toHaveAttribute(
       'aria-current',
       'page',
     );

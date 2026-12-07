@@ -53,15 +53,15 @@ const ERRORS: Record<SignInError, { title: string; body: string }> = {
 };
 
 const DEV_ACCOUNTS: readonly { role: Role | null; label: string; detail: string }[] = [
-  { role: 'TENANT', label: 'Demo tenant', detail: 'Can reserve places and pay deposits.' },
+  { role: 'TENANT', label: 'Test tenant', detail: 'Can reserve places and pay deposits.' },
   {
     role: 'LANDLORD',
-    label: 'Demo landlord',
+    label: 'Test landlord',
     detail: 'Can list places and see who reserved them.',
   },
   {
     role: null,
-    label: 'New demo account',
+    label: 'New test account',
     detail: 'No role yet, so you see the first-time question.',
   },
 ];
@@ -135,14 +135,14 @@ export function SignInPage() {
             <GoogleButton href={googleStartHref(returnTo)} />
             <p className={styles.privacy}>
               Google shares your name, email address and profile photo with this site, and nothing
-              else. <Link to="/about#signing-in">How the demo uses them</Link>
+              else. <Link to="/about#signing-in">How the site uses them</Link>
             </p>
           </div>
         ) : (
           <Notice title="Google sign-in isn’t set up here" className={styles.notice}>
             <p>
               {options.data.devLogin
-                ? 'This server has no Google credentials. Use a demo account below instead.'
+                ? 'This server has no Google credentials. Use a test account below instead.'
                 : 'This copy of the site can’t sign anyone in. Search and listings work without an account.'}
             </p>
           </Notice>
@@ -154,7 +154,7 @@ export function SignInPage() {
               Developer sign-in
             </h2>
             <p className={styles.devIntro}>
-              Demo accounts without Google, for local development and automated tests. The live site
+              Test accounts without Google, for local development and automated tests. The live site
               doesn&rsquo;t offer this.
             </p>
             <ul className={styles.devList}>
@@ -200,7 +200,7 @@ export function SignInPage() {
           <div>
             <dt>Renting</dt>
             <dd>
-              Reserve a place, pay its deposit on Stripe&rsquo;s test checkout, and follow the
+              Reserve a place, pay its deposit through Stripe Checkout, and follow the
               booking until it&rsquo;s confirmed.
             </dd>
           </div>
