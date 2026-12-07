@@ -2,8 +2,8 @@
   display: grid;
   /* minmax(0, …): wide content scrolls inside its own box instead of widening the page. */
   grid-template-columns: minmax(0, 1fr);
-  /* Banner, header, main, footer. The skip link is out of flow and takes no row. */
-  grid-template-rows: auto auto 1fr auto;
+  /* Header, main, footer. The skip link is out of flow and takes no row. */
+  grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
 }
 
@@ -21,30 +21,6 @@
 
 .skipLink:focus {
   transform: none;
-}
-
-/* Demo notice: inverted strip so it reads as a label on the page, not part of it. */
-.banner {
-  --focus: var(--paper);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-}
-
-.bannerInner {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-2) var(--gutter);
-}
-
-.bannerLink {
-  color: inherit;
-  white-space: nowrap;
-}
-
-.bannerLink:hover {
-  color: var(--brick-tint);
 }
 
 .header {

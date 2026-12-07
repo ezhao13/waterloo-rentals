@@ -41,7 +41,7 @@ export function AccountPage() {
           <p className={styles.email}>{viewer.email}</p>
           <p className={styles.source}>
             {viewer.isDemo
-              ? 'A demo account from the developer sign-in, not linked to Google.'
+              ? 'A developer account from the local sign-in, not linked to Google.'
               : 'Signed in with Google. Your name and photo come from your Google account.'}
           </p>
         </div>

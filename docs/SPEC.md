@@ -22,7 +22,7 @@ and easy to defend in an interview:
 | R4 | **Redis caching and rate limiting** on AI search; shipped with **Docker** and **GitHub Actions CI** | Redis caches parsed filters, query embeddings and result pages (versioned keys); a Lua sliding-window limiter guards AI search and auth; `docker compose` runs the full local stack and a production `Dockerfile` is built and smoke-tested in CI; CI runs lint, type-check, unit, integration, E2E, build, dependency audit and secret scan on every push |
 
 **Success** = all four rows demonstrably true, the app deployed on Vercel at
-`https://waterloo-rentals.is-a.dev`, clearly labelled as a demo, accessible (WCAG 2.2 AA) and
+`https://waterloo-rentals.is-a.dev`, with a sample-listing disclosure beside each deposit, accessible (WCAG 2.2 AA) and
 visually distinct from template UIs.
 
 ### Users and core flows
@@ -38,7 +38,7 @@ Flows:
 3. **Reserve** → (sign in as tenant if needed) → server places a 35-minute hold and creates a Stripe Checkout Session → hosted Checkout (test card) → return to `/bookings/:id` which shows *Confirming…* until the webhook confirms → *Confirmed*.
 4. **Tenant bookings** `/bookings` — list with statuses; pending holds can be cancelled.
 5. **Landlord dashboard** `/landlord` — own listings (status, availability, bookings) → create `/landlord/listings/new`, edit `/landlord/listings/:id/edit`.
-6. **About this demo** `/about` — what is fictional, test card numbers, tech overview.
+6. **About** `/about` — reserving, floor plans, search and sign-in. The listing's lease panel explains that the place is a sample and no money changes hands. Show test-card instructions beside Reserve when Checkout is available.
 
 ## 2. Tech stack (pinned majors)
 
@@ -60,7 +60,7 @@ Flows:
 | Tests | Vitest 5 (unit, integration), Testing Library, msw 3, Playwright + axe-core | |
 | Lint/format | ESLint 10 flat config (typescript-eslint, react-hooks, `eslint-plugin-jsx-a11y-x`, the maintained jsx-a11y fork that supports ESLint 10), Prettier 3 | |
 | Hosting | Vercel via the **Build Output API v3**: our build script emits the static SPA plus one esbuild-bundled Node 24 function (`shouldAddHelpers: false`, so Express receives the untouched request stream that Stripe signature checks need) | Docker only for local dev and CI |
-| Maps | Leaflet 1.9 + CARTO Positron raster tiles (no API key), lazy-loaded | approximate location only |
+| Maps | Leaflet 1.9 + OpenStreetMap standard tiles (no API key; muted with a CSS filter), lazy-loaded | approximate location only; CARTO basemaps began requiring a key in 2026 |
 
 ## 3. Commands
 

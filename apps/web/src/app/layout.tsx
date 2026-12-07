@@ -8,7 +8,7 @@ import { useFocusOnNavigate } from './use-focus-on-navigate';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Search', end: true },
-  { to: '/about', label: 'About this demo', end: false },
+  { to: '/about', label: 'About', end: false },
 ] as const;
 
 export function Layout() {
@@ -20,16 +20,6 @@ export function Layout() {
       <a className={styles.skipLink} href="#main">
         Skip to content
       </a>
-
-      <aside className={styles.banner} aria-label="Demo notice">
-        <p className={styles.bannerInner}>
-          <strong>Demo site.</strong> Listings and landlords are fictional, and payments run in
-          Stripe test mode.{' '}
-          <Link to="/about" className={styles.bannerLink}>
-            How the demo works
-          </Link>
-        </p>
-      </aside>
 
       <header className={styles.header}>
         <div className={styles.headerInner}>
@@ -61,16 +51,16 @@ export function Layout() {
         <div className={styles.footerInner}>
           <p className={styles.footerName}>Waterloo Rentals</p>
           <p className={styles.footerNote}>
-            A portfolio demo, not a rental service. Every listing, landlord and price is invented;
-            neighbourhood names and campus locations are real. No real money changes hands.
+            Rooms, apartments and houses to rent near the University of Waterloo and Laurier, for
+            terms of four, eight or twelve months.
           </p>
           <nav aria-label="Footer">
             <ul className={styles.footerLinks}>
               <li>
-                <Link to="/about">About this demo</Link>
+                <Link to="/about">About</Link>
               </li>
               <li>
-                <Link to="/about#test-cards">Stripe test cards</Link>
+                <Link to="/about#reserving">How reserving works</Link>
               </li>
             </ul>
           </nav>

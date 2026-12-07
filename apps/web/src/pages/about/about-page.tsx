@@ -3,78 +3,41 @@ import { BOOKING } from '@wr/shared';
 import { pageTitle } from '../../lib/errors';
 import styles from './about-page.module.css';
 
-const TEST_CARDS = [
-  { number: '4242 4242 4242 4242', outcome: 'Payment succeeds.' },
-  {
-    number: '4000 0025 0000 3155',
-    outcome: 'Stripe asks you to approve the payment (3-D Secure), then it succeeds.',
-  },
-  { number: '4000 0000 0000 9995', outcome: 'Declined for insufficient funds.' },
-] as const;
-
 export function AboutPage() {
   return (
     <article className={styles.page}>
-      <title>{pageTitle('About this demo')}</title>
+      <title>{pageTitle('About')}</title>
       <header className={styles.header}>
-        <h1 className={styles.title}>About this demo</h1>
+        <h1 className={styles.title}>About Waterloo Rentals</h1>
         <p className={styles.lead}>
-          Waterloo Rentals is a portfolio project, not a rental service. You can search, sign in,
-          list a place and pay a deposit, but nothing here is a real offer and no real money moves.
+          Student and co-op housing near the University of Waterloo and Laurier. Describe the place
+          you need in your own words, compare places on the same terms, and reserve one by paying
+          its deposit online.
         </p>
       </header>
 
-      <section className={styles.section} aria-labelledby="real-heading">
-        <h2 id="real-heading">What&rsquo;s real and what&rsquo;s made up</h2>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Real</dt>
-            <dd>
-              Neighbourhood names, campus locations and the distances between them. Google sign-in,
-              Stripe Checkout and the AI search are the real services, running in test or demo
-              configurations.
-            </dd>
-          </div>
-          <div>
-            <dt>Made up</dt>
-            <dd>
-              Every listing, landlord, price and street address. Floor plans are drawn by the site
-              from each listing&rsquo;s room count; they aren&rsquo;t real layouts, and there are no
-              photos.
-            </dd>
-          </div>
-        </dl>
+      <section className={styles.section} aria-labelledby="reserving">
+        <h2 id="reserving">Reserving a place</h2>
+        <p>
+          Reserving holds a place&rsquo;s lease term for {BOOKING.holdMinutes} minutes while you pay
+          the deposit on Stripe&rsquo;s secure checkout page. While your hold lasts, nobody else can
+          reserve that term. Once the payment goes through, the place is yours for the term and
+          shows as reserved to everyone else.
+        </p>
+        <p>
+          If a payment arrives after its hold has run out and someone else has reserved the term in
+          the meantime, the deposit is refunded automatically. A deposit is never more than one
+          month&rsquo;s rent.
+        </p>
       </section>
 
-      <section className={styles.section} aria-labelledby="test-cards">
-        <h2 id="test-cards">Paying a deposit</h2>
+      <section className={styles.section} aria-labelledby="floor-plans">
+        <h2 id="floor-plans">Floor plans</h2>
         <p>
-          Reserving a place holds its dates for {BOOKING.holdMinutes} minutes while you pay the
-          deposit on Stripe&rsquo;s checkout page. Checkout runs in test mode, so only
-          Stripe&rsquo;s test cards work. Use any future expiry date, any three-digit security code
-          and any postal code.
-        </p>
-        <table className={styles.cards}>
-          <caption className="visually-hidden">Stripe test card numbers</caption>
-          <thead>
-            <tr>
-              <th scope="col">Card number</th>
-              <th scope="col">What happens</th>
-            </tr>
-          </thead>
-          <tbody>
-            {TEST_CARDS.map((card) => (
-              <tr key={card.number}>
-                <td className="num">{card.number}</td>
-                <td>{card.outcome}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>
-          While your hold lasts, nobody else can reserve those dates. If a payment arrives after its
-          hold has run out and someone else has booked the dates since, it&rsquo;s refunded
-          automatically.
+          Listings don&rsquo;t have photos. Instead, each one has a plan drawn from its rooms: the
+          bedrooms, bathrooms, kitchen and living space it lists, laid out the way places around
+          campus usually are. It shows what you get, not the exact layout, and it isn&rsquo;t to
+          scale.
         </p>
       </section>
 
@@ -106,8 +69,8 @@ export function AboutPage() {
         <p>
           You sign in with Google. The site keeps your name, email address and profile photo to show
           who you are and to attach bookings to your account. The first time, you choose whether
-          you&rsquo;re renting or letting a place; you can switch from your account page at any time
-          to try the other side.
+          you&rsquo;re renting or letting a place; you can switch from your account page at any
+          time.
         </p>
       </section>
 

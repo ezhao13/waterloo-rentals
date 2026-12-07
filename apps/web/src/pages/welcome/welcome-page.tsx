@@ -53,8 +53,7 @@ export function WelcomePage() {
       <header className={styles.header}>
         <h1 className={styles.title}>Welcome, {firstName(viewer.name)}</h1>
         <p className={styles.lead}>
-          One question before you start. It&rsquo;s a demo, so you can switch later from your
-          account page and try the other side.
+          One question before you start. You can change your answer later from your account page.
         </p>
       </header>
 
