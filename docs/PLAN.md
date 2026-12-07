@@ -6,7 +6,7 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 
 | | |
 |---|---|
-| **Current milestone** | M3 — listings and demo data |
+| **Current milestone** | M4 — AI search |
 | **Last updated** | 2026-12-07 |
 | **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor |
 | **Next step** | T4.2 wire the OpenAI parser to the existing shared filter schema |
@@ -174,4 +174,4 @@ Notes carried forward from M3:
   - Sign-out from a signed-in-only page raced the guard's redirect to /sign-in. It is now fixed with `navigate('/', { flushSync: true })` and the DOM `RouterProvider`.
 - 2026-12-03 — T3.1 done in four commits (`cdf0381`…`02c651f`); the two in-between states were type-checked and tested on their own in a scratch worktree. Mutation-tested by hand: breaking the keyset comparison or the hold-expiry comparison fails the integration suite. Full gate green: 199 unit/web tests, 224 integration tests, build.
 
-- 2026-12-07 ? M3 complete. Checked four public listing types, Home, About, sign-in, the landlord dashboard and the new/edit forms in Chrome at 320, 375, 768 and 1280 px. Created, edited, published and archived a local listing. The built listing page loaded OpenStreetMap tiles under the shared CSP. Form validation loads with the editor, reducing the initial JS bundle from 529 to 436 kB. The sample disclosure is beside the listing deposit. Put test-card instructions there when adding Reserve in M5.
+- 2026-12-07 — M3 complete. Checked four public listing types, Home, About, sign-in, the landlord dashboard and the new/edit forms in Chrome at 320, 375, 768 and 1280 px. Created, edited, published and archived a local listing. The built listing page loaded OpenStreetMap tiles under the shared CSP. Form validation loads with the editor, reducing the initial JS bundle from 529 to 436 kB. The sample disclosure is beside the listing deposit. Put test-card instructions there when adding Reserve in M5.
