@@ -4,6 +4,7 @@
   "private": true,
   "description": "Validation schemas and constants shared by the web app and the API.",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
