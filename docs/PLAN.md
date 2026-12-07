@@ -6,10 +6,10 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 
 | | |
 |---|---|
-| **Current milestone** | M4 — AI search |
+| **Current milestone** | M5 — bookings and Stripe |
 | **Last updated** | 2026-12-07 |
 | **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor |
-| **Next step** | T4.2 wire the OpenAI parser to the existing shared filter schema |
+| **Next step** | T5.1 implement the Checkout hold and test concurrent reservations |
 | **Blocked on owner** | Nothing (accounts are needed only for the live deploy; local dev and CI run without keys) |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
@@ -102,10 +102,10 @@ Notes carried forward from M3:
 
 ### M4 — AI search
 - [x] T4.1 (shared package in M1) Filter sanitizing + keyword fallback parser (unit tests incl. injection-style inputs).
-- [ ] T4.2 OpenAI function-calling parser (forced strict tool call, timeout) + embeddings client; msw contract tests.
-- [ ] T4.3 Kysely search query: hard filters, bound haversine distance, pgvector ranking; unit test asserts parameterization; integration test asserts ranking.
-- [ ] T4.4 Redis caching (parse, embedding, results with listings-version) + AI rate limits + daily budget + graceful fallback; integration tests.
-- [ ] T4.5 Web: search line, example queries, interpreted filter tokens (remove/edit → re-query without the model), results, URL state, all states. DevTools check.
+- [x] T4.2 `e3f3d6c` OpenAI function-calling parser (forced strict tool call, timeout) + embeddings client; msw contract tests.
+- [x] T4.3 `e3f3d6c` Kysely search query: hard filters, bound haversine distance, pgvector ranking; unit test asserts parameterization; integration test asserts ranking.
+- [x] T4.4 `e3f3d6c` Redis caching (parse, embedding, results with listings-version) + AI rate limits + daily budget + graceful fallback; integration tests.
+- [x] T4.5 `2afbd80` Web: search line, example queries, interpreted filter tokens (remove/edit → re-query without the model), results, URL state, all states. DevTools check.
 - **Checkpoint M4:** "2-bed under $1000 near campus" returns sensible ranked results locally (fake model) and via real OpenAI once a key exists; push.
 
 ### M5 — Bookings and Stripe
@@ -175,3 +175,5 @@ Notes carried forward from M3:
 - 2026-12-03 — T3.1 done in four commits (`cdf0381`…`02c651f`); the two in-between states were type-checked and tested on their own in a scratch worktree. Mutation-tested by hand: breaking the keyset comparison or the hold-expiry comparison fails the integration suite. Full gate green: 199 unit/web tests, 224 integration tests, build.
 
 - 2026-12-07 — M3 complete. Checked four public listing types, Home, About, sign-in, the landlord dashboard and the new/edit forms in Chrome at 320, 375, 768 and 1280 px. Created, edited, published and archived a local listing. The built listing page loaded OpenStreetMap tiles under the shared CSP. Form validation loads with the editor, reducing the initial JS bundle from 529 to 436 kB. The sample disclosure is beside the listing deposit. Put test-card instructions there when adding Reserve in M5.
+
+- 2026-12-07 — M4 search uses the OpenAI Responses and embeddings clients, bounded SQL, pgvector and Redis. Verified with HTTP fixtures and a real Postgres/Redis integration test. Checked search, sorting controls and removable filters in Chrome. The owner can run npm run smoke:openai with their key for a live provider check.
