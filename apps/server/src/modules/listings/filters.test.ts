@@ -9,6 +9,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import type { Database } from '../../db/types.js';
+import { rankListings } from '../search/ranking.js';
 import { distanceKmSql, hardFiltersSql, keywordMatchSql } from './filters.js';
 
 // Compiles queries without a database.
@@ -19,6 +20,21 @@ const db = new Kysely<Database>({
     createIntrospector: (k) => new PostgresIntrospector(k),
     createQueryCompiler: () => new PostgresQueryCompiler(),
   },
+});
+
+it('binds search words, embedding model and vector separately from the ranking SQL', () => {
+  const words = "a room by Pat's café";
+  const query = rankListings(
+    db,
+    { ...EMPTY_FILTERS, maxRentCents: 105000 },
+    [0.25, 0.75],
+    'model-for-test',
+    words,
+  ).compile();
+  for (const value of [words, 'model-for-test', '[0.25,0.75]', 105000]) {
+    expect(query.parameters).toContain(value);
+    expect(query.sql).not.toContain(String(value));
+  }
 });
 
 function compile(filters: Partial<SearchFilters>) {

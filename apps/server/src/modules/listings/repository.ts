@@ -40,7 +40,7 @@ function availabilitySql(now: Date): RawBuilder<Availability> {
   end`;
 }
 
-function selectListings(db: Db, now: Date) {
+export function selectListings(db: Db, now: Date) {
   return db
     .selectFrom('listings as l')
     .innerJoin('users as u', 'u.id', 'l.landlord_id')
@@ -81,7 +81,7 @@ type SelectedListing = Awaited<
 >;
 
 // Typed as ListingParent, so a column missing from the select list fails to compile.
-function toParent({
+export function toParent({
   landlord_name,
   landlord_avatar_url,
   ...listing
