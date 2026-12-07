@@ -53,6 +53,16 @@ describe('FloorPlanFigure', () => {
 });
 
 describe('FloorPlanThumbnail', () => {
+  it('draws the floor with the room for rent on it', () => {
+    // A five-bedroom house has two floors; find a listing whose room for rent is upstairs.
+    const upstairs = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+      .map((suffix) => ({ ...ROOM_IN_A_HOUSE, id: `${ROOM_IN_A_HOUSE.id.slice(0, -1)}${suffix}` }))
+      .find((facts) => generatePlan(facts).floors[1]?.rooms.some((room) => room.yours));
+    if (!upstairs) throw new Error('no listing with the room upstairs');
+    const { container } = render(<FloorPlanThumbnail facts={upstairs} />);
+    expect(container.querySelectorAll('rect[class*="yours"]')).toHaveLength(1);
+  });
+
   it('is decorative', () => {
     const { container } = render(<FloorPlanThumbnail facts={ONE_BEDROOM} />);
     const svg = container.querySelector('svg');
