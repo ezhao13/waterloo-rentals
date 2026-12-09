@@ -116,9 +116,12 @@ describe('listing page', () => {
       'Sample listing. Places on Waterloo Rentals can’t actually be rented, and no real money changes hands.',
     );
 
-    // Reserving arrives in a later milestone: nothing on the page offers it yet.
+    // Signed-out visitors sign in before starting a hold.
     expect(main().queryByRole('button')).not.toBeInTheDocument();
-    expect(main().queryByRole('link', { name: /reserve/i })).not.toBeInTheDocument();
+    expect(main().getByRole('link', { name: /sign in to reserve/i })).toHaveAttribute(
+      'href',
+      '/sign-in?returnTo=' + encodeURIComponent('/listings/' + ID),
+    );
   });
 
   it('shows the description as text, in paragraphs and lines', async () => {

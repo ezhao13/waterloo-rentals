@@ -1,4 +1,5 @@
 import { type RouteObject } from 'react-router';
+import { BookingPage, BookingsPage } from '../pages/bookings/booking-pages';
 
 import { AboutPage } from '../pages/about/about-page';
 import { AccountPage } from '../pages/account/account-page';
@@ -34,12 +35,19 @@ export const routes: RouteObject[] = [
             children: [
               { path: 'welcome', element: <WelcomePage /> },
               { path: 'account', element: <AccountPage /> },
+              { path: 'bookings/:id', element: <BookingPage /> },
             ],
+          },
+          {
+            element: <RequireViewer requires="TENANT" />,
+            handle: SIGNED_IN_ONLY,
+            children: [{ path: 'bookings', element: <BookingsPage /> }],
           },
           {
             element: <RequireViewer requires="LANDLORD" />,
             handle: SIGNED_IN_ONLY,
             children: [
+              { path: 'landlord/bookings', element: <BookingsPage received /> },
               {
                 path: 'landlord',
                 element: <LandlordRoute />,

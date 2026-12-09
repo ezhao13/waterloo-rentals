@@ -18,10 +18,12 @@ export function Avatar({
   name,
   src,
   size = 'sm',
+  fallback = 'initials',
 }: {
   name: string;
   src: string | null;
   size?: 'sm' | 'lg';
+  fallback?: 'initials' | 'icon';
 }) {
   const [failed, setFailed] = useState(false);
   const className = cx(styles.avatar, size === 'lg' && styles.large);
@@ -39,7 +41,22 @@ export function Avatar({
   }
   return (
     <span className={cx(className, styles.initials)} aria-hidden="true">
-      {initials(name)}
+      {fallback === 'initials' ? (
+        initials(name)
+      ) : (
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          focusable="false"
+        >
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 20a7 7 0 0 1 14 0" />
+        </svg>
+      )}
     </span>
   );
 }

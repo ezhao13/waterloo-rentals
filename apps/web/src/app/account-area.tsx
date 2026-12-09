@@ -155,7 +155,7 @@ function AccountMenu({
           setOpen(!open);
         }}
       >
-        <Avatar name={viewer.name} src={viewer.avatarUrl} />
+        <Avatar name={viewer.name} src={viewer.avatarUrl} fallback="icon" />
         <span className={styles.toggleName}>{firstName(viewer.name)}</span>
         <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true" focusable="false">
           <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -177,6 +177,16 @@ function AccountMenu({
             <li>
               <NavLink to="/landlord" end className={styles.link}>
                 Your listings
+              </NavLink>
+            </li>
+          ) : null}
+          {viewer.role ? (
+            <li>
+              <NavLink
+                to={viewer.role === 'LANDLORD' ? '/landlord/bookings' : '/bookings'}
+                className={styles.link}
+              >
+                {viewer.role === 'LANDLORD' ? 'Tenant bookings' : 'Your bookings'}
               </NavLink>
             </li>
           ) : null}

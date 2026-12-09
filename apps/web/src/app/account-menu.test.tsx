@@ -28,6 +28,7 @@ describe('account menu', () => {
     const { user, toggle, menu } = await openMenu(LANDLORD);
     expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Your listings',
+      'Tenant bookings',
       'Your account',
     ]);
     const listings = menu.getByRole('link', { name: 'Your listings' });
@@ -63,7 +64,10 @@ describe('account menu', () => {
     renderRoute('/about');
 
     const { menu } = await openMenu(TENANT);
-    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Your account']);
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Your bookings',
+      'Your account',
+    ]);
   });
 
   it('follows a switch of role without a reload', async () => {

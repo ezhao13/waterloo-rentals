@@ -20,6 +20,12 @@ type Documents = {
     "\n  query Viewer {\n    me {\n      ...ViewerFields\n    }\n  }\n": typeof types.ViewerDocument,
     "\n  mutation ChooseRole($role: Role!) {\n    chooseRole(role: $role) {\n      ...ViewerFields\n    }\n  }\n": typeof types.ChooseRoleDocument,
     "\n  mutation SignOut {\n    signOut\n  }\n": typeof types.SignOutDocument,
+    "\n  fragment ReservationFields on Booking {\n    id\n    status\n    moveIn\n    moveOut\n    depositCents\n    holdExpiresAt\n    listing {\n      id\n      title\n    }\n    tenant {\n      id\n      name\n    }\n  }\n": typeof types.ReservationFieldsFragmentDoc,
+    "\n  query MyReservations {\n    myBookings {\n      ...ReservationFields\n    }\n  }\n": typeof types.MyReservationsDocument,
+    "\n  query ReceivedReservations {\n    landlordBookings {\n      ...ReservationFields\n    }\n  }\n": typeof types.ReceivedReservationsDocument,
+    "\n  query Reservation($id: ID!) {\n    booking(id: $id) {\n      ...ReservationFields\n    }\n  }\n": typeof types.ReservationDocument,
+    "\n  mutation CancelReservation($id: ID!) {\n    cancelBooking(id: $id) {\n      ...ReservationFields\n    }\n  }\n": typeof types.CancelReservationDocument,
+    "\n  mutation ReserveListing($listingId: ID!) {\n    startCheckout(listingId: $listingId) {\n      url\n      booking {\n        id\n      }\n    }\n  }\n": typeof types.ReserveListingDocument,
     "\n  query HomeNeighbourhoods {\n    neighbourhoods {\n      id\n      name\n      city\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n        }\n      }\n    }\n  }\n": typeof types.HomeNeighbourhoodsDocument,
     "\n  query HomeListings($first: Int!, $after: String) {\n    listings(first: $first, after: $after, filters: { sort: NEWEST }) {\n      edges {\n        cursor\n        node {\n          ...ListingRow\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.HomeListingsDocument,
     "\n  query SearchRentals($query: String, $filters: SearchFiltersInput) {\n    search(query: $query, filters: $filters) {\n      notice\n      filters {\n        minBedrooms\n        maxBedrooms\n        minBathrooms\n        minRentCents\n        maxRentCents\n        type\n        near\n        maxDistanceKm\n        furnished\n        petsAllowed\n        utilitiesIncluded\n        parking\n        inUnitLaundry\n        leaseMonths\n        moveInFrom\n        moveInTo\n        semanticQuery\n        sort\n      }\n      hits {\n        listing {\n          ...ListingRow\n        }\n      }\n    }\n  }\n": typeof types.SearchRentalsDocument,
@@ -37,6 +43,12 @@ const documents: Documents = {
     "\n  query Viewer {\n    me {\n      ...ViewerFields\n    }\n  }\n": types.ViewerDocument,
     "\n  mutation ChooseRole($role: Role!) {\n    chooseRole(role: $role) {\n      ...ViewerFields\n    }\n  }\n": types.ChooseRoleDocument,
     "\n  mutation SignOut {\n    signOut\n  }\n": types.SignOutDocument,
+    "\n  fragment ReservationFields on Booking {\n    id\n    status\n    moveIn\n    moveOut\n    depositCents\n    holdExpiresAt\n    listing {\n      id\n      title\n    }\n    tenant {\n      id\n      name\n    }\n  }\n": types.ReservationFieldsFragmentDoc,
+    "\n  query MyReservations {\n    myBookings {\n      ...ReservationFields\n    }\n  }\n": types.MyReservationsDocument,
+    "\n  query ReceivedReservations {\n    landlordBookings {\n      ...ReservationFields\n    }\n  }\n": types.ReceivedReservationsDocument,
+    "\n  query Reservation($id: ID!) {\n    booking(id: $id) {\n      ...ReservationFields\n    }\n  }\n": types.ReservationDocument,
+    "\n  mutation CancelReservation($id: ID!) {\n    cancelBooking(id: $id) {\n      ...ReservationFields\n    }\n  }\n": types.CancelReservationDocument,
+    "\n  mutation ReserveListing($listingId: ID!) {\n    startCheckout(listingId: $listingId) {\n      url\n      booking {\n        id\n      }\n    }\n  }\n": types.ReserveListingDocument,
     "\n  query HomeNeighbourhoods {\n    neighbourhoods {\n      id\n      name\n      city\n      distances {\n        km\n        walkMinutes\n        landmark {\n          id\n        }\n      }\n    }\n  }\n": types.HomeNeighbourhoodsDocument,
     "\n  query HomeListings($first: Int!, $after: String) {\n    listings(first: $first, after: $after, filters: { sort: NEWEST }) {\n      edges {\n        cursor\n        node {\n          ...ListingRow\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.HomeListingsDocument,
     "\n  query SearchRentals($query: String, $filters: SearchFiltersInput) {\n    search(query: $query, filters: $filters) {\n      notice\n      filters {\n        minBedrooms\n        maxBedrooms\n        minBathrooms\n        minRentCents\n        maxRentCents\n        type\n        near\n        maxDistanceKm\n        furnished\n        petsAllowed\n        utilitiesIncluded\n        parking\n        inUnitLaundry\n        leaseMonths\n        moveInFrom\n        moveInTo\n        semanticQuery\n        sort\n      }\n      hits {\n        listing {\n          ...ListingRow\n        }\n      }\n    }\n  }\n": types.SearchRentalsDocument,
@@ -69,6 +81,30 @@ export function graphql(source: "\n  mutation ChooseRole($role: Role!) {\n    ch
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation SignOut {\n    signOut\n  }\n"): typeof import('./graphql').SignOutDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ReservationFields on Booking {\n    id\n    status\n    moveIn\n    moveOut\n    depositCents\n    holdExpiresAt\n    listing {\n      id\n      title\n    }\n    tenant {\n      id\n      name\n    }\n  }\n"): typeof import('./graphql').ReservationFieldsFragmentDoc;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MyReservations {\n    myBookings {\n      ...ReservationFields\n    }\n  }\n"): typeof import('./graphql').MyReservationsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ReceivedReservations {\n    landlordBookings {\n      ...ReservationFields\n    }\n  }\n"): typeof import('./graphql').ReceivedReservationsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Reservation($id: ID!) {\n    booking(id: $id) {\n      ...ReservationFields\n    }\n  }\n"): typeof import('./graphql').ReservationDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CancelReservation($id: ID!) {\n    cancelBooking(id: $id) {\n      ...ReservationFields\n    }\n  }\n"): typeof import('./graphql').CancelReservationDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReserveListing($listingId: ID!) {\n    startCheckout(listingId: $listingId) {\n      url\n      booking {\n        id\n      }\n    }\n  }\n"): typeof import('./graphql').ReserveListingDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

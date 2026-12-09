@@ -11,6 +11,13 @@ export type Availability =
   | 'ON_HOLD'
   | 'RESERVED';
 
+export type BookingStatus =
+  | 'CANCELLED'
+  | 'CONFIRMED'
+  | 'EXPIRED'
+  | 'PENDING_PAYMENT'
+  | 'REFUNDED';
+
 export type LandmarkId =
   | 'CONESTOGA_DOON'
   | 'DOWNTOWN_KITCHENER'
@@ -111,6 +118,39 @@ export type SignOutMutationVariables = Exact<{ [key: string]: never; }>;
 
 
 export type SignOutMutation = { signOut: boolean };
+
+export type ReservationFieldsFragment = { id: string, status: BookingStatus, moveIn: string, moveOut: string, depositCents: number, holdExpiresAt: string, listing: { id: string, title: string }, tenant: { id: string, name: string } };
+
+export type MyReservationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyReservationsQuery = { myBookings: Array<{ id: string, status: BookingStatus, moveIn: string, moveOut: string, depositCents: number, holdExpiresAt: string, listing: { id: string, title: string }, tenant: { id: string, name: string } }> };
+
+export type ReceivedReservationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ReceivedReservationsQuery = { landlordBookings: Array<{ id: string, status: BookingStatus, moveIn: string, moveOut: string, depositCents: number, holdExpiresAt: string, listing: { id: string, title: string }, tenant: { id: string, name: string } }> };
+
+export type ReservationQueryVariables = Exact<{
+  id: string;
+}>;
+
+
+export type ReservationQuery = { booking: { id: string, status: BookingStatus, moveIn: string, moveOut: string, depositCents: number, holdExpiresAt: string, listing: { id: string, title: string }, tenant: { id: string, name: string } } | null };
+
+export type CancelReservationMutationVariables = Exact<{
+  id: string;
+}>;
+
+
+export type CancelReservationMutation = { cancelBooking: { id: string, status: BookingStatus, moveIn: string, moveOut: string, depositCents: number, holdExpiresAt: string, listing: { id: string, title: string }, tenant: { id: string, name: string } } };
+
+export type ReserveListingMutationVariables = Exact<{
+  listingId: string;
+}>;
+
+
+export type ReserveListingMutation = { startCheckout: { url: string, booking: { id: string } } };
 
 export type HomeNeighbourhoodsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -235,6 +275,24 @@ export const ViewerFieldsFragmentDoc = new TypedDocumentString(`
   isDemo
 }
     `, {"fragmentName":"ViewerFields"}) as unknown as TypedDocumentString<ViewerFieldsFragment, unknown>;
+export const ReservationFieldsFragmentDoc = new TypedDocumentString(`
+    fragment ReservationFields on Booking {
+  id
+  status
+  moveIn
+  moveOut
+  depositCents
+  holdExpiresAt
+  listing {
+    id
+    title
+  }
+  tenant {
+    id
+    name
+  }
+}
+    `, {"fragmentName":"ReservationFields"}) as unknown as TypedDocumentString<ReservationFieldsFragment, unknown>;
 export const LandlordListingFieldsFragmentDoc = new TypedDocumentString(`
     fragment LandlordListingFields on Listing {
   id
@@ -288,6 +346,104 @@ export const SignOutDocument = new TypedDocumentString(`
   signOut
 }
     `) as unknown as TypedDocumentString<SignOutMutation, SignOutMutationVariables>;
+export const MyReservationsDocument = new TypedDocumentString(`
+    query MyReservations {
+  myBookings {
+    ...ReservationFields
+  }
+}
+    fragment ReservationFields on Booking {
+  id
+  status
+  moveIn
+  moveOut
+  depositCents
+  holdExpiresAt
+  listing {
+    id
+    title
+  }
+  tenant {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<MyReservationsQuery, MyReservationsQueryVariables>;
+export const ReceivedReservationsDocument = new TypedDocumentString(`
+    query ReceivedReservations {
+  landlordBookings {
+    ...ReservationFields
+  }
+}
+    fragment ReservationFields on Booking {
+  id
+  status
+  moveIn
+  moveOut
+  depositCents
+  holdExpiresAt
+  listing {
+    id
+    title
+  }
+  tenant {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<ReceivedReservationsQuery, ReceivedReservationsQueryVariables>;
+export const ReservationDocument = new TypedDocumentString(`
+    query Reservation($id: ID!) {
+  booking(id: $id) {
+    ...ReservationFields
+  }
+}
+    fragment ReservationFields on Booking {
+  id
+  status
+  moveIn
+  moveOut
+  depositCents
+  holdExpiresAt
+  listing {
+    id
+    title
+  }
+  tenant {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<ReservationQuery, ReservationQueryVariables>;
+export const CancelReservationDocument = new TypedDocumentString(`
+    mutation CancelReservation($id: ID!) {
+  cancelBooking(id: $id) {
+    ...ReservationFields
+  }
+}
+    fragment ReservationFields on Booking {
+  id
+  status
+  moveIn
+  moveOut
+  depositCents
+  holdExpiresAt
+  listing {
+    id
+    title
+  }
+  tenant {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<CancelReservationMutation, CancelReservationMutationVariables>;
+export const ReserveListingDocument = new TypedDocumentString(`
+    mutation ReserveListing($listingId: ID!) {
+  startCheckout(listingId: $listingId) {
+    url
+    booking {
+      id
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReserveListingMutation, ReserveListingMutationVariables>;
 export const HomeNeighbourhoodsDocument = new TypedDocumentString(`
     query HomeNeighbourhoods {
   neighbourhoods {
