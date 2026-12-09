@@ -89,6 +89,7 @@ function afterListingWrite(queryClient: QueryClient, listing: LandlordListing): 
       : [listing, ...rows];
   });
   void queryClient.invalidateQueries({ queryKey: ['listings'] });
+  void queryClient.invalidateQueries({ queryKey: ['search'] });
   void queryClient.invalidateQueries({ queryKey: ['listing', listing.id] });
   void queryClient.invalidateQueries({ queryKey: MY_LISTINGS_KEY });
 }
