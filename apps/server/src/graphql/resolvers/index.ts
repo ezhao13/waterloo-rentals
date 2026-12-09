@@ -9,6 +9,7 @@ import { unauthenticated } from '../errors.js';
 import type { Resolvers } from '../generated/resolvers-types.js';
 import { DateScalar, DateTimeScalar } from '../scalars.js';
 import { Landlord, Listing, listingMutations, listingQueries } from './listings.js';
+import { Booking, bookingMutations, bookingQueries } from './bookings.js';
 import { requireViewer } from './viewer.js';
 
 /**
@@ -28,6 +29,7 @@ export const resolvers: Resolvers = {
     landmarks: () => Object.values(LANDMARKS),
     neighbourhoods: () => [...NEIGHBOURHOODS],
     ...listingQueries,
+    ...bookingQueries,
     search: (_parent, args, { deps, clientKey }) => searchRentals(deps, clientKey, args),
   },
 
@@ -54,10 +56,12 @@ export const resolvers: Resolvers = {
     },
 
     ...listingMutations,
+    ...bookingMutations,
   },
 
   Listing,
   Landlord,
+  Booking,
 
   Viewer: {
     avatarUrl: (user) => user.avatar_url,

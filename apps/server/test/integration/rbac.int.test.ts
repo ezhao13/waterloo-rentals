@@ -78,17 +78,9 @@ const OPERATIONS: Record<string, { query: string; variables?: Record<string, unk
 const ALLOWED_ERRORS: Record<string, string[]> = {
   'Mutation.updateListing': ['NOT_FOUND'],
   'Mutation.setListingStatus': ['NOT_FOUND'],
+  'Mutation.startCheckout': ['SERVICE_UNAVAILABLE'],
+  'Mutation.cancelBooking': ['NOT_FOUND'],
 };
-
-/** Resolvers that land in M5 (bookings). Until then
- * an allowed caller only has to get past the access check. */
-const NOT_BUILT_YET = new Set([
-  'Query.landlordBookings',
-  'Query.myBookings',
-  'Query.booking',
-  'Mutation.startCheckout',
-  'Mutation.cancelBooking',
-]);
 
 const SUBJECTS = ['anonymous', 'signed in, no role yet', 'tenant', 'landlord'] as const;
 type Subject = (typeof SUBJECTS)[number];
@@ -143,10 +135,7 @@ describe('RBAC matrix: every root field × every kind of caller', () => {
     // The document itself must be valid, or "allowed" would pass for the wrong reason.
     expect(codes).not.toContain('GRAPHQL_VALIDATION_FAILED');
     expect(codes).not.toContain('GRAPHQL_PARSE_FAILED');
-    if (expected === 'allowed' && NOT_BUILT_YET.has(field)) {
-      expect(codes).not.toContain('UNAUTHENTICATED');
-      expect(codes).not.toContain('FORBIDDEN');
-    } else if (expected === 'allowed') {
+    if (expected === 'allowed') {
       expect(codes).toEqual(ALLOWED_ERRORS[field] ?? []);
     } else {
       expect(codes).toEqual([expected]);

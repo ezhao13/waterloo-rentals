@@ -114,6 +114,21 @@ export interface SchemaMigrationsTable {
 }
 
 export interface Database {
+  payment_review: {
+    event_id: string;
+    booking_id: string;
+    session_id: string;
+    payment_intent: string | null;
+    reason: string;
+    created_at: DefaultTimestamp;
+  };
+  booking_refunds: {
+    booking_id: string;
+    payment_intent: string;
+    attempt: Generated<number>;
+    refund_id: string | null;
+    finished_at: NullableTimestamp;
+  };
   users: UsersTable;
   sessions: SessionsTable;
   listings: ListingsTable;
