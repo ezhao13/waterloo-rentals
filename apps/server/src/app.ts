@@ -1,10 +1,12 @@
 import express, { type Express, type RequestHandler } from 'express';
+import path from 'node:path';
 
 import { loadSession } from './auth/middleware.js';
 import { AUTH_MOUNT, createAuthRouter } from './auth/routes.js';
 import type { AppDeps } from './deps.js';
 import { createGraphQLHandler, GRAPHQL_BODY_LIMIT_BYTES, GRAPHQL_PATH } from './graphql/yoga.js';
 import { health } from './http/health.js';
+import { stripeWebhook } from './modules/bookings/webhook.js';
 import {
   apiNotFound,
   applySecurityHeaders,
@@ -19,7 +21,7 @@ import {
  * The whole HTTP surface. Used unchanged by the local server (index.ts), the
  * Docker image and the Vercel function (vercel.ts).
  */
-export function createApp(deps: AppDeps): Express {
+export function createApp(deps: AppDeps, webRoot?: string): Express {
   const { config } = deps;
   const yoga = createGraphQLHandler(deps);
   // Calling the adapter handles the request and writes the response. It reads
@@ -39,6 +41,11 @@ export function createApp(deps: AppDeps): Express {
   app.use(identifyClient);
 
   app.get('/api/health', health(deps));
+  app.post(
+    '/api/stripe/webhook',
+    express.raw({ type: 'application/json', limit: '256kb' }),
+    stripeWebhook(deps),
+  );
 
   app.use(AUTH_MOUNT, createAuthRouter(deps));
 
@@ -57,6 +64,13 @@ export function createApp(deps: AppDeps): Express {
   );
 
   app.use('/api', apiNotFound);
+  if (webRoot) {
+    const root = path.resolve(webRoot);
+    app.use(express.static(root, { index: false, dotfiles: 'deny' }));
+    app.get(/^\/(?!assets(?:\/|$))[^.]*$/, (_req, res) =>
+      res.sendFile(path.join(root, 'index.html')),
+    );
+  }
   app.use(errorHandler(deps));
   return app;
 }

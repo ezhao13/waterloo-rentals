@@ -15,7 +15,8 @@
     "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed/seed-cli.ts",
     "db:embed": "tsx --env-file-if-exists=../../.env src/db/seed/embed-cli.ts",
     "smoke:openai": "tsx --env-file-if-exists=../../.env scripts/smoke-openai.ts",
-    "smoke:stripe": "tsx --env-file-if-exists=../../.env scripts/smoke-stripe.ts"
+    "smoke:stripe": "tsx --env-file-if-exists=../../.env scripts/smoke-stripe.ts",
+    "refunds:reconcile": "tsx --env-file-if-exists=../../.env scripts/reconcile-refunds.ts"
   },
   "dependencies": {
     "@escape.tech/graphql-armor-block-field-suggestions": "3.0.1",
