@@ -5,6 +5,7 @@ import {
   modelArgsToFilters,
   normalizeFilters,
   SearchFiltersSchema,
+  todayInWaterloo,
   type SearchFilters,
 } from '@wr/shared';
 import { z } from 'zod';
@@ -78,7 +79,7 @@ export async function searchRentals(
   const start = performance.now();
   const input = parseInput(Inputs, args);
   const query = input.query?.normalize('NFKC').replace(/\s+/g, ' ').trim() ?? '';
-  const today = deps.now().toISOString().slice(0, 10);
+  const today = todayInWaterloo(deps.now());
   const openai = deps.config.openai;
   const spend = spendAllowance(deps, identity);
   let filters: SearchFilters = normalizeFilters({});
