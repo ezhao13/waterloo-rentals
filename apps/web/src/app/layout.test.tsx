@@ -116,6 +116,8 @@ describe('header account area', () => {
 
     // Escape closes it and puts focus back on the button.
     await user.tab();
+    expect(menu.getByRole('link', { name: 'Your bookings' })).toHaveFocus();
+    await user.tab();
     expect(menu.getByRole('link', { name: 'Your account' })).toHaveFocus();
     await user.keyboard('{Escape}');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -128,6 +130,7 @@ describe('header account area', () => {
 
     // So does tabbing past the end of it.
     await user.click(toggle);
+    await user.tab(); // Your bookings
     await user.tab(); // Your account
     await user.tab(); // Sign out
     await user.tab(); // out of the menu

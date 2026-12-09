@@ -1,0 +1,36 @@
+.page {
+  max-width: var(--measure);
+  display: grid;
+  gap: var(--space-4);
+}
+.page h1 {
+  font-size: var(--text-display);
+}
+.rows {
+  padding: 0;
+  list-style: none;
+}
+.rows li {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: var(--space-4);
+}
+.facts dd,
+.facts dt {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
