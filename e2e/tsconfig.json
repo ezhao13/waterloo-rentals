@@ -2,8 +2,9 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "module": "NodeNext",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "moduleResolution": "NodeNext",
     "types": ["node"]
   },
-  "include": ["tests", "fakes", "playwright.config.ts"]
+  "include": ["tests", "fakes", "playwright.config.ts", "../apps/server/src/http/express.d.ts"]
 }

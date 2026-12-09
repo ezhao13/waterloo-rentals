@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { heuristicFilterArgs, MODEL_FILTER_TOOL_NAME, todayInWaterloo } from '@wr/shared';
 
 export const LOCAL_WEBHOOK_SECRET = 'whsec_localdevelopmentonly';
-export const LOCAL_STRIPE_KEY = 'sk_test_localdevelopmentonly';
+export const LOCAL_STRIPE_KEY = 'sk_test_fixture';
 export const LOCAL_OPENAI_KEY = 'sk-local-development-only';
 
 async function readBody(req: IncomingMessage) {

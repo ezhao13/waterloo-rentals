@@ -2,3 +2,6 @@
 # A fake Stripe test key used as a fixture in the env-validation unit test. The fixture
 # has since been renamed to a value that no longer has the shape of a real key.
 2cd48f976cc74e85a297000a5c7d451f183f1aa6:apps/server/src/config/env.test.ts:stripe-access-token:14
+# These two occurrences were the same literal accepted only by the loopback checkout fixture.
+278ae88b03d89fde59c2f08bf36246a4e610e4e7:scripts/run-offline.mjs:stripe-access-token:19
+278ae88b03d89fde59c2f08bf36246a4e610e4e7:e2e/fakes/providers.ts:stripe-access-token:6

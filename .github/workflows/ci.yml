@@ -46,7 +46,7 @@ jobs:
         run: npm run build:vercel -- --skip-build
 
   integration:
-    name: Integration tests (Postgres + pgvector, Redis)
+    name: Integration, browser accessibility, Docker smoke
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -85,6 +85,25 @@ jobs:
       - run: npm ci
       - name: GraphQL API, database constraints and Redis
         run: npm run test:integration
+      - run: npm run build -w @wr/web
+      - run: npx playwright install --with-deps chromium
+      - name: Tenant and landlord journeys in Chromium
+        run: npm run test:e2e
+      - name: Build production Docker image
+        run: docker build -t waterloo-rentals-ci .
+      - name: Check the packaged API and client-side routes
+        run: |
+          docker run -d --name wr-smoke --network host \
+            -e PORT=4188 -e APP_URL=http://localhost:4188 \
+            -e DATABASE_URL=postgres://wr:wr@localhost:5432/waterloo_rentals \
+            -e REDIS_URL=redis://localhost:6379 \
+            -e GOOGLE_CLIENT_ID=ci.apps.googleusercontent.com -e GOOGLE_CLIENT_SECRET=ci-placeholder \
+            -e STRIPE_SECRET_KEY=sk_test_fixture -e STRIPE_WEBHOOK_SECRET=whsec_localdevelopmentonly \
+            waterloo-rentals-ci
+          trap 'docker logs wr-smoke; docker rm -f wr-smoke >/dev/null' EXIT
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://localhost:4188/api/health | jq -e '.db == "ok" and .redis == "ok"'
+          curl -fsS http://localhost:4188/about | grep -q 'id="root"'
+          test "$(docker exec wr-smoke id -u)" != 0
 
   audit:
     name: Dependency audit

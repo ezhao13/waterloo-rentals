@@ -8,7 +8,7 @@ const deps = createDeps(config);
 const { logger } = deps;
 for (const warning of config.warnings) logger.warn(warning);
 
-const server = createApp(deps).listen(config.port, () => {
+const server = createApp(deps, process.env.WEB_DIST).listen(config.port, () => {
   logger.info(`API listening on http://localhost:${config.port}`);
 });
 

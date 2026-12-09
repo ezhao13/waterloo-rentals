@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "typecheck": "tsc -p tsconfig.json",
     "fakes": "tsx fakes/start.ts"
   },
   "devDependencies": {
