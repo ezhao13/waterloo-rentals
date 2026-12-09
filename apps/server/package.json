@@ -14,6 +14,7 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate-cli.ts",
     "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed/seed-cli.ts",
     "db:embed": "tsx --env-file-if-exists=../../.env src/db/seed/embed-cli.ts",
+    "db:embed:offline": "node ../../scripts/run-offline.mjs tsx src/db/seed/embed-cli.ts",
     "smoke:openai": "tsx --env-file-if-exists=../../.env scripts/smoke-openai.ts",
     "smoke:stripe": "tsx --env-file-if-exists=../../.env scripts/smoke-stripe.ts",
     "refunds:reconcile": "tsx --env-file-if-exists=../../.env scripts/reconcile-refunds.ts"
