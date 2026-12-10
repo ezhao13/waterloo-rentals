@@ -141,3 +141,17 @@ const PUBLISHED = new Intl.DateTimeFormat('en-CA', {
 export function formatInstantDate(iso: string): string {
   return PUBLISHED.format(new Date(iso));
 }
+
+const NBSP = String.fromCharCode(0xa0);
+
+/**
+ * "Sep 1, 2027 – Apr 30, 2028" that wraps only around the dash, never inside a date. The spaces
+ * beside the dash stay ordinary so whichever side the line breaks on, the space collapses (a
+ * non-breaking one would indent the next line).
+ */
+export function keepDatesWhole(range: string): string {
+  return range
+    .split(' – ')
+    .map((date) => date.replaceAll(' ', NBSP))
+    .join(' – ');
+}
