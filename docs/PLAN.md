@@ -7,10 +7,10 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 | | |
 |---|---|
 | **Current milestone** | M7 done in the repository. Live deploy waits on the owner. |
-| **Last updated** | 2026-12-09 |
+| **Last updated** | 2026-12-10 |
 | **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor. M4 AI search. M5 bookings: holds, Stripe Checkout, signed webhooks with refund reconciliation, reserve panel and bookings pages. M6: offline fakes, Playwright with axe, security pass, Lighthouse, Docker image and CI smoke test. M7: ARCHITECTURE, DEPLOY, SETUP and README |
-| **Next step** | Owner: fix the Vercel project settings (DEPLOY.md, first section), create the accounts in SETUP.md, set production variables, migrate and seed Neon. Then run the public checks in DEPLOY.md and apply for the is-a.dev name |
-| **Blocked on owner** | Vercel settings and environment variables, provider accounts and keys, Stripe webhook destination, the is-a.dev PR text (must be written by the owner) |
+| **Next step** | Owner: create the accounts in SETUP.md and set the six production variables (DATABASE_URL, REDIS_URL, GOOGLE_CLIENT_ID/SECRET, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET; OpenAI optional), migrate and seed Neon, add the Stripe webhook. Then run the public checks in DEPLOY.md and apply for the is-a.dev name |
+| **Blocked on owner** | Provider accounts and keys, Stripe webhook destination, the is-a.dev PR text (must be written by the owner). Vercel settings are fixed and the site's pages are live at https://e-commerce-project-nine-pink.vercel.app |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
 and append one line to the hand-off log at the bottom at the end of every session or milestone.
@@ -188,3 +188,4 @@ Notes carried forward from M3:
   - Docs finished (`bc57039`). SETUP has its sign-up links, quotas and OpenAI cost estimate back, checked on 9 December 2026.
   - Vercel: every deployment since the rebuild fails, and the CLI here isn't signed in, so the logs couldn't be read. The likely cause is a Root Directory still set to `fullstack_property_rental/`, removed in `0444991`: Vercel's builds fail while the same output assembles in CI. DEPLOY.md's first section lists the settings to change.
   - Gate: lint, typecheck, format, codegen, 330 unit/web tests, 235 integration tests, build, E2E 3/3.
+- 2026-12-10 — Owner signed the Vercel CLI in (device login). The build log confirmed the cause: "The specified Root Directory "fullstack_property_rental" does not exist". Cleared Root Directory and the Vite framework preset through the Vercel API (Node was already 24.x, no overrides) and deployed `main`: READY. The site's pages and `robots.txt` load publicly at https://e-commerce-project-nine-pink.vercel.app; per-deployment URLs stay behind Vercel Authentication. `/api/health` returns 500 because no environment variables exist yet (runtime log: `DATABASE_URL is required`). Set `APP_URL` for Production; the provider secrets wait on the owner's accounts.
