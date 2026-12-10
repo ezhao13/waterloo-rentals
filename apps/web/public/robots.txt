@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/
+Disallow: /graphql
+Disallow: /account
+Disallow: /bookings
+Disallow: /landlord
+Disallow: /welcome
+Disallow: /sign-in
