@@ -1,7 +1,9 @@
 # Accounts and keys (owner checklist)
 
-Everything here is free except OpenAI usage (a few cents per thousand searches). You can do these
-in any order while the build proceeds. Local development and CI do **not** need any of them:
+Everything here is on a free plan except OpenAI, which bills per use and is optional (without a key,
+search uses its keyword fallback). Prices and quotas below were checked on 9 December 2026; providers
+change them, so glance at the linked pricing pages before signing up.
+Local development and CI run without provider accounts.
 `npm run dev:offline` and the CI pipeline use local fakes for OpenAI and Stripe and a dev-only
 sign-in instead of Google.
 
@@ -55,41 +57,41 @@ is Washington, D.C. (`iad1`), right next to it, which keeps database and Redis r
    docker run --rm -it stripe/stripe-cli listen --api-key <sk_test_...> --forward-to host.docker.internal:4000/api/stripe/webhook
    ```
    It prints a signing secret `whsec_...`; put it in `.env` as `STRIPE_WEBHOOK_SECRET`. Keep the command running while you test checkout locally.
-4. **Production webhook** (after the Vercel deploy; repeated in DEPLOY.md): **Developers → Webhooks** (*Workbench → Event destinations* in the newer UI) → **Add destination** → *Your account* → events `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` → endpoint URL `https://waterloo-rentals.is-a.dev/api/stripe/webhook` → create → copy its **signing secret** into Vercel as `STRIPE_WEBHOOK_SECRET` (this is a different secret from the CLI one).
+4. Register the production sandbox destination, select the four checkout events and set its signing secret as described in [DEPLOY.md](DEPLOY.md).
 5. Test cards: `4242 4242 4242 4242` (success), `4000 0000 0000 9995` (declined), `4000 0025 0000 3155` (3-D Secure). Any future expiry, any CVC, any postal code.
 
 ## 3. OpenAI (the only paid service)
 
 1. Sign in at <https://platform.openai.com/>. Under **Settings → Billing**, add a payment method or prepaid credits (the minimum top-up is fine).
-2. **Settings → Limits:** set a monthly budget (e.g. **$5**) with an email alert at 50 %. Expected spend for this demo is well under $1/month:
-   - search parsing uses `gpt-6-luna` ($0.10 / $0.50 per 1M input/output tokens): about **$0.0001 per uncached search**;
-   - embeddings use `text-embedding-3-small` ($0.02 per 1M tokens): seeding all demo listings costs a fraction of a cent;
-   - the app also caps itself at `AI_DAILY_BUDGET` model calls per day (default 1500) and caches repeated queries in Redis.
+2. Set a project budget alert in **Settings → Limits** (for example a $5 monthly budget with an email at 50 %). Expected spend for this site is well under $1 a month ([pricing](https://developers.openai.com/api/docs/pricing)):
+   - search parsing uses `gpt-6-luna` at $0.10 / $0.50 per million input / output tokens, roughly $0.0001 per uncached search;
+   - embeddings use `text-embedding-3-small` at $0.02 per million tokens, so embedding every sample listing costs a fraction of a cent;
+   - repeated searches come from the Redis cache, and the app stops calling the model after `AI_DAILY_BUDGET` calls (default 1,500) in a rolling day, which caps the worst case near $0.15 a day.
 3. Create a **project** named `waterloo-rentals` (project picker → *Create project*). Optionally, under the project's **Limits**, restrict allowed models to `gpt-6-luna` and `text-embedding-3-small`.
 4. In that project: **API keys → Create new secret key** (owned by you, permissions *All* or *Restricted* with Model capabilities + Responses + Embeddings). Copy it once into `.env` as `OPENAI_API_KEY`.
-5. After it's set, `npm run smoke:openai` makes one tiny parse call and one embedding call and prints only success/failure plus token counts.
+5. Run `npm run smoke:openai` with the intended project key to check one parse and one embedding.
 
 ## 4. Neon (PostgreSQL + pgvector)
 
-1. Sign up at <https://neon.com/> (GitHub sign-in is fine). Free plan: per project, 1 GB storage and 100 CU-hours of compute per month, with scale-to-zero after 5 minutes idle. That's ample here.
+1. Sign up at <https://neon.com/> (GitHub sign-in is fine) and keep the **Free** plan: per project, 1 GB of storage and 100 CU-hours of compute a month, scaling to zero after 5 idle minutes. That is ample here, and Free never bills overages ([pricing](https://neon.com/pricing)).
 2. Create a project `waterloo-rentals`, Postgres **17**, region **AWS US East 1 (N. Virginia)**.
 3. **Connect** → pick the `neondb` database and the default role:
    - toggle **Connection pooling ON** → copy the string (host contains `-pooler`) → `DATABASE_URL`;
    - toggle **Connection pooling OFF** → copy → `DATABASE_URL_UNPOOLED` (used for migrations and seeding).
    Keep `sslmode=require` in both strings.
 4. You don't need to enable pgvector by hand; migration `0001` runs `CREATE EXTENSION IF NOT EXISTS vector` (and `btree_gist`, `citext`).
-5. Production setup (DEPLOY.md) runs `npm run db:migrate && npm run db:seed` once against Neon from your machine. Run `npm run db:seed` again each term to move the demo lease dates forward; it updates the same rows.
+5. [DEPLOY.md](DEPLOY.md) runs the migrations and the seed once against Neon from your machine. Run the seed again each term to move the sample lease dates forward; it updates the same rows.
 
 ## 5. Upstash (Redis)
 
-1. Sign up at <https://console.upstash.com/>. Free plan: 256 MB, 500K commands/month, one free database.
+1. Sign up at <https://console.upstash.com/> and keep the **Free** plan: one database, 256 MB, 500K commands a month, no card required ([pricing](https://upstash.com/pricing/redis)). Adding a card switches the database to pay-as-you-go, so don't.
 2. **Create database** → name `waterloo-rentals`, type **Regional**, region **AWS us-east-1**, TLS on (default).
 3. On the database page, find the connection string for clients like ioredis. It looks like `rediss://default:<password>@<host>.upstash.io:6379` (note `rediss` = TLS). Put it in Vercel as `REDIS_URL`. Locally, keep `redis://localhost:6379` (Docker); you only need the Upstash URL in production.
 
 ## 6. Vercel
 
-1. Sign up at <https://vercel.com/signup> with **GitHub** (Hobby plan).
-2. That's all for now. Importing the repo, environment variables and the custom domain are in `docs/DEPLOY.md`, written at the end of the build.
+1. The repository is already linked to the Vercel project **e-commerce-project** on the free Hobby plan. If you start over, sign up at <https://vercel.com/signup> with GitHub and import the repository.
+2. Follow the project settings, environment variables and deployment checks in [DEPLOY.md](DEPLOY.md).
 
 ## 7. is-a.dev subdomain (after the site is live on Vercel)
 
@@ -106,12 +108,12 @@ that description yourself.
 
 | Variable | Local `.env` | Vercel (Production) | Notes |
 |---|---|---|---|
-| `APP_URL` | `http://localhost:5173` | `https://waterloo-rentals.is-a.dev` | must match the OAuth redirect host |
+| `APP_URL` | `http://localhost:5173` | canonical production origin | Start with the stable Vercel hostname. Add the custom hostname once approved. |
 | `DATABASE_URL` | docker default | Neon pooled | |
 | `DATABASE_URL_UNPOOLED` | (empty) | — (only used from your machine) | Neon direct, for migrate/seed |
 | `REDIS_URL` | docker default | Upstash `rediss://…` | |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | yes | yes | |
-| `OPENAI_API_KEY` | optional | yes | without it search uses the keyword fallback |
+| `OPENAI_API_KEY` | optional | optional | Enables model-backed search and embeddings |
 | `STRIPE_SECRET_KEY` | optional | yes (`sk_test_…`) | |
 | `STRIPE_WEBHOOK_SECRET` | from `stripe listen` | from the dashboard endpoint | different values |
 | `ENABLE_DEV_LOGIN` | `true` | **do not set** | ignored in production anyway |
