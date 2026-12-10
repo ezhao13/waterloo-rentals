@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -58,9 +58,12 @@ describe('welcome page', () => {
     await user.click(await screen.findByRole('radio', { name: 'I’m letting a place' }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'About Waterloo Rentals' }),
-    ).toHaveFocus();
+    // The heading can render a moment before the focus effect runs (navigation is a transition).
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'About Waterloo Rentals',
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(router.state.location.pathname).toBe('/about');
     expect(api.calls('ChooseRole')).toEqual([{ role: 'LANDLORD' }]);
   });
