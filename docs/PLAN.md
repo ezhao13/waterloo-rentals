@@ -18,7 +18,7 @@ and append one line to the hand-off log at the bottom at the end of every sessio
 ## Overview
 
 Rebuild the repo into an npm-workspaces monorepo (`apps/web`, `apps/server`, `packages/shared`,
-`e2e`) delivering the four resume claims R1–R4 in SPEC §1. The work is ordered so that the
+`e2e`) delivering the four requirements R1–R4 in SPEC §1. The work is ordered so that the
 riskiest and most foundational pieces (data model, GraphQL contract, auth directive, test harness)
 land first. After that the feature slices (listings, search, bookings) are independent and can be
 built in parallel against the frozen contract.
@@ -81,9 +81,9 @@ Notes carried forward from M2:
 - Live regions that start empty must not leave a gap: grid gaps apply to empty items, so use a margin-based stack (see `account-page.module.css`).
 - The Chrome DevTools MCP server broke mid-session (a module-export error inside the package). Visual QA then used Playwright scripts against the dev server; if it is still broken in T6.4, do the same.
 
-### M3 — Listings and demo data
+### M3 — Listings and sample data
 - [x] T3.1 `cdf0381` `a01297f` `54a546b` `02c651f` Listings repository/service/resolvers: `listing`, `listings` (cursor pagination), `myListings`, create/update/setStatus with ownership; availability derivation; landmark distances; integration tests.
-- [x] T3.2 `bef4714` `d0ecb97` Seed: fictional demo landlords + ~50 realistic Waterloo listings (terms computed from today), embeddings when `OPENAI_API_KEY` is set; `npm run db:seed`; backfill script for embeddings.
+- [x] T3.2 `bef4714` `d0ecb97` Seed: fictional sample landlords + ~50 realistic Waterloo listings (terms computed from today), embeddings when `OPENAI_API_KEY` is set; `npm run db:seed`; backfill script for embeddings.
 - [x] T3.3 `ab0f73d` `8fec70a` Web: floor-plan generator, listing rows, listing page (facts, plan, lazy map, term, deposit, availability). DevTools check.
 - [x] T3.4 `b03cc32` Web: landlord dashboard + listing editor (shared Zod validation, server error mapping). DevTools check.
 - **Checkpoint M3:** browse and manage listings end to end; push.
@@ -95,7 +95,7 @@ Notes carried forward from M3:
   - `LISTINGS_VERSION` (service.ts) is the cache-version name every listing write bumps. Bookings must bump it too, since availability changes.
 - `listings` lists published listings only. RELEVANCE means newest first there, and `semanticQuery` is a plain keyword match. Ranking by meaning belongs to `search`.
 - `updateListing` leaves the embedding alone. M4 must re-embed on write, or the backfill must use `embedding_hash` to spot stale rows; until then an edited listing ranks by its old text.
-- The seed sets terms from the day it runs, so a deployed demo goes stale as those dates pass. Re-running `npm run db:seed` is safe and moves every term forward (T3.2); DEPLOY.md (T7.2) must tell the owner to re-run it each term.
+- The seed sets terms from the day it runs, so deployed sample listings go stale as those dates pass. Re-running `npm run db:seed` is safe and moves every term forward (T3.2); DEPLOY.md (T7.2) must tell the owner to re-run it each term.
 - Local data: `npm run db:seed` against the dev database gives 53 published listings, 4 of them reserved. Use them for the T3.3/T3.4 visual checks.
 - M5: `startCheckout` must require a PUBLISHED listing. A landlord can archive a listing while a tenant is paying; the webhook still confirms (the money is taken), and the landlord sees the booking.
 - Ownership, not the current role, decides who sees a draft. A landlord who switched to tenant still sees their drafts via `listing(id)` but can't edit them (the RBAC object-level table pins this).
@@ -144,7 +144,7 @@ Notes carried forward from M3:
 | New majors (TS 6, React Router 8, Vite 8, Vitest 5, msw 3, ioredis 6, openai 7, stripe 23) differ from older docs | Medium | Verify each API from installed typings before use |
 | Agent fan-out hits account usage limits | Medium | Focused workflows; this file is the hand-off |
 | Neon scale-to-zero cold starts | Low | Small pool, short connect timeout, skeleton states cover latency |
-| Filtered HNSW recall | Low | Exact scan at demo scale; `hnsw.iterative_scan` documented for growth |
+| Filtered HNSW recall | Low | Exact scan at current scale; `hnsw.iterative_scan` documented for growth |
 
 ## Hand-off log
 
@@ -189,3 +189,4 @@ Notes carried forward from M3:
   - Vercel: every deployment since the rebuild fails, and the CLI here isn't signed in, so the logs couldn't be read. The likely cause is a Root Directory still set to `fullstack_property_rental/`, removed in `0444991`: Vercel's builds fail while the same output assembles in CI. DEPLOY.md's first section lists the settings to change.
   - Gate: lint, typecheck, format, codegen, 330 unit/web tests, 235 integration tests, build, E2E 3/3.
 - 2026-12-10 — Owner signed the Vercel CLI in (device login). The build log confirmed the cause: "The specified Root Directory "fullstack_property_rental" does not exist". Cleared Root Directory and the Vite framework preset through the Vercel API (Node was already 24.x, no overrides) and deployed `main`: READY. The site's pages and `robots.txt` load publicly at https://e-commerce-project-nine-pink.vercel.app; per-deployment URLs stay behind Vercel Authentication. `/api/health` returns 500 because no environment variables exist yet (runtime log: `DATABASE_URL is required`). Set `APP_URL` for Production; the provider secrets wait on the owner's accounts.
+- 2026-12-10 — Neon linked with the `neon` CLI (`neon init --no-config`, so no `neon.ts`): project `dawn-hat-21236430`, renamed "Waterloo Rentals", Postgres 18 in aws-us-east-1. Its connection strings live in the git-ignored `.env.production.local`. `neon init` writes `.env.local`, which was moved because the root `.env` files feed local dev and seeding. Migrations 0001–0004 apply cleanly on Postgres 18 (CI still tests 17), and the seed loaded 53 listings without embeddings (no OpenAI key yet). Vercel still lacks `DATABASE_URL` and the other provider variables. README and SPEC now describe the product and its requirements rather than a portfolio piece.
