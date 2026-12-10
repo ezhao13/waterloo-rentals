@@ -16,7 +16,7 @@ in **Project → Settings → Build and Deployment**:
 4. **Node.js Version:** **24.x**.
 
 The site's pages already load. Until the variables below are set, the API function refuses to start:
-every `/api` and `/graphql` request returns an error, and the function's runtime logs name the first
+every `/api` request (including `/api/graphql`) returns an error, and the function's runtime logs name the first
 missing variable.
 
 ## Prepare the database and providers
