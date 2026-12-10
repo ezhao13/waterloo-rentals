@@ -6,11 +6,11 @@ Source spec: [`docs/SPEC.md`](SPEC.md). Owner-facing setup: [`docs/SETUP.md`](SE
 
 | | |
 |---|---|
-| **Current milestone** | M5 — bookings and Stripe |
-| **Last updated** | 2026-12-07 |
-| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor |
-| **Next step** | T5.1 implement the Checkout hold and test concurrent reservations |
-| **Blocked on owner** | Nothing (accounts are needed only for the live deploy; local dev and CI run without keys) |
+| **Current milestone** | M7 done in the repository. Live deploy waits on the owner. |
+| **Last updated** | 2026-12-09 |
+| **Done so far** | M0 (spec, plan, setup docs). M1 foundation: monorepo, env config, schema + double-booking constraint, Redis limiter/cache, GraphQL API with RBAC directives, web shell with Home and About, esbuild + Vercel output, CI. M2 auth: database sessions, Google OAuth (PKCE), guarded dev login, role choice/switch, RBAC matrix, web sign-in/welcome/account pages, route guard and header account menu. M3 complete: listings API, sample data, public listing pages, landlord dashboard and editor. M4 AI search. M5 bookings: holds, Stripe Checkout, signed webhooks with refund reconciliation, reserve panel and bookings pages. M6: offline fakes, Playwright with axe, security pass, Lighthouse, Docker image and CI smoke test. M7: ARCHITECTURE, DEPLOY, SETUP and README |
+| **Next step** | Owner: fix the Vercel project settings (DEPLOY.md, first section), create the accounts in SETUP.md, set production variables, migrate and seed Neon. Then run the public checks in DEPLOY.md and apply for the is-a.dev name |
+| **Blocked on owner** | Vercel settings and environment variables, provider accounts and keys, Stripe webhook destination, the is-a.dev PR text (must be written by the owner) |
 
 Conventions for updating: tick tasks as they land (`[x]`), add the commit short-SHA after the task,
 and append one line to the hand-off log at the bottom at the end of every session or milestone.
@@ -109,24 +109,24 @@ Notes carried forward from M3:
 - **Checkpoint M4:** "2-bed under $1000 near campus" returns sensible ranked results locally (fake model) and via real OpenAI once a key exists; push.
 
 ### M5 — Bookings and Stripe
-- [ ] T5.1 `startCheckout`: hold transaction, idempotent reuse, conflict handling, Checkout Session with idempotency key; concurrency integration test (two tenants, one wins).
-- [ ] T5.2 Webhook: raw body, signature check, event de-dupe in the same transaction, guarded transitions, refund-on-conflict with idempotency key; tests for duplicate delivery, expiry, late payment.
-- [ ] T5.3 `cancelBooking`, `myBookings`, `landlordBookings`, `booking(id)` + authorization tests.
-- [ ] T5.4 Web: reserve panel, booking status page (polling until confirmed), my bookings, landlord bookings. DevTools check.
+- [x] T5.1 `278ae88` `startCheckout`: hold transaction, idempotent reuse, conflict handling, Checkout Session with idempotency key; concurrency integration test (two tenants, one wins).
+- [x] T5.2 `278ae88` Webhook: raw body, signature check, event de-dupe in the same transaction, guarded transitions, refund-on-conflict with idempotency key; tests for duplicate delivery, expiry, late payment.
+- [x] T5.3 `278ae88` `cancelBooking`, `myBookings`, `landlordBookings`, `booking(id)` + authorization tests.
+- [x] T5.4 `0a2a58e` `bd7ebdc` `c430f52` Web: reserve panel, booking status page (polling until confirmed), my bookings, landlord bookings. DevTools check.
 - **Checkpoint M5:** full reserve → pay (test card) → confirmed loop works locally with Stripe CLI when keys exist, and with the fake in CI; push.
 
 ### M6 — Hardening, E2E, delivery
-- [ ] T6.1 Fake OpenAI + fake Stripe servers; `npm run dev:offline`.
-- [ ] T6.2 Playwright: search → listing → checkout → confirmed; landlord creates + publishes; axe scans.
-- [ ] T6.3 Security pass (headers/CSP, GraphQL limits, rate limits, cookies, validation audit, error masking, log redaction).
-- [ ] T6.4 Accessibility + visual QA of every page at 375/768/1280 px with DevTools; Lighthouse.
-- [ ] T6.5 Production `Dockerfile` (multi-stage, non-root) + compose `app` profile + CI image build and smoke test + CI E2E job.
+- [x] T6.1 `278ae88` `e3cfc6c` Fake OpenAI + fake Stripe servers; `npm run dev:offline`.
+- [x] T6.2 `e3cfc6c` Playwright: search → listing → checkout → confirmed; landlord creates + publishes; axe scans.
+- [x] T6.3 `549e55a` Security pass (headers/CSP, GraphQL limits, rate limits, cookies, validation audit, error masking, log redaction).
+- [x] T6.4 `7e767bc` Accessibility + visual QA of every page at 375/768/1280 px with DevTools; Lighthouse.
+- [x] T6.5 `e3cfc6c` Production `Dockerfile` (multi-stage, non-root) + compose `app` profile + CI image build and smoke test + CI E2E job.
 - **Checkpoint M6:** CI fully green with all jobs; push.
 
 ### M7 — Docs and deploy hand-off
-- [ ] T7.1 `docs/ARCHITECTURE.md` (why GraphQL, injection safety, webhook idempotency, double-booking, caching/rate-limit strategy, trade-offs).
-- [ ] T7.2 `docs/DEPLOY.md` (Vercel, Neon migrations/seed, Upstash, env vars, is-a.dev PR, Google redirect URIs, Stripe webhook endpoint, smoke checklist).
-- [ ] T7.3 Root README; final PLAN update.
+- [x] T7.1 `bc57039` `docs/ARCHITECTURE.md` (why GraphQL, injection safety, webhook idempotency, double-booking, caching/rate-limit strategy, trade-offs).
+- [x] T7.2 `bc57039` `docs/DEPLOY.md` (Vercel, Neon migrations/seed, Upstash, env vars, is-a.dev PR, Google redirect URIs, Stripe webhook endpoint, smoke checklist).
+- [x] T7.3 `bc57039` Root README; final PLAN update.
 - **Checkpoint M7:** owner can deploy by following DEPLOY.md.
 
 ## Parallelization
@@ -177,3 +177,14 @@ Notes carried forward from M3:
 - 2026-12-07 — M3 complete. Checked four public listing types, Home, About, sign-in, the landlord dashboard and the new/edit forms in Chrome at 320, 375, 768 and 1280 px. Created, edited, published and archived a local listing. The built listing page loaded OpenStreetMap tiles under the shared CSP. Form validation loads with the editor, reducing the initial JS bundle from 529 to 436 kB. The sample disclosure is beside the listing deposit. Put test-card instructions there when adding Reserve in M5.
 
 - 2026-12-07 — M4 search uses the OpenAI Responses and embeddings clients, bounded SQL, pgvector and Redis. Verified with HTTP fixtures and a real Postgres/Redis integration test. Checked search, sorting controls and removable filters in Chrome. The owner can run npm run smoke:openai with their key for a live provider check.
+
+- 2026-12-08 — Codex session (no hand-off notes; reconstructed from its commits). M5 server: holds, Checkout and the webhook with refund obligations and `payment_review` (`278ae88`, migrations 0003–0004). First reserve and bookings UI (`0a2a58e`). Offline fakes, Playwright with axe at 375/768/1280, the Dockerfile and the CI image smoke test (`e3cfc6c`). Search uses Waterloo dates and refreshes after edits (`a76761e`). Map tiles moved from CARTO, which now needs a key, to OpenStreetMap muted with a CSS filter, with the CSP updated to match. Drafts of README, ARCHITECTURE and DEPLOY were left uncommitted.
+- 2026-12-09 — Picked up from Codex. Full gate green on its state first.
+  - Booking UI reworked (`bd7ebdc`). The reserve panel answers every viewer: signed out, no role yet, landlord, tenant with their own hold. Test-card details sit beside it. The bookings ledger is shared by tenant and landlord views. The detail page has state copy for both sides and polls every 3 s while payment is pending (the test fails if polling is removed). `c430f52` stops wrapped lease dates from indenting.
+  - Checked in Chrome at 375 and 1280: listing reserve states, the tenant and landlord ledgers and the detail page. Found and fixed: the list's default indent, "p.m.." doubled stops, the wrap indent and an unlabelled tenant name.
+  - `4c38c5e`: three tests asserted focus as soon as the next page's heading appeared. Navigation renders in a transition, so the focus effect can run a macrotask later. It failed once in seven full runs on a loaded machine; the tests now wait for focus.
+  - T6.3 security pass. Reviewed checkout, cancel, the webhook and the booking resolvers. Signature on the raw body, live mode refused, other integrations' events ignored, event IDs de-duplicated in the same transaction, amount, currency and session checked under the listing and booking locks, success URLs from config, tenant-only and rate-limited checkout, booking reads limited to the tenant and listing owner, landlords see only the tenant's name. Masked errors, log redaction, cookies and headers confirmed. No defects found. `npm audit` showed four low findings from the pinned dev-tool minimatch; `549e55a` raises the pin and the audit is clean.
+  - Lighthouse (mobile, dev server): accessibility and best practices 100 on Home and a listing. SEO 100 after adding `robots.txt` (`7e767bc`). Performance wasn't measured on the dev server; the production JS entry is 453 kB (140 kB gzip).
+  - Docs finished (`bc57039`). SETUP has its sign-up links, quotas and OpenAI cost estimate back, checked on 9 December 2026.
+  - Vercel: every deployment since the rebuild fails, and the CLI here isn't signed in, so the logs couldn't be read. The likely cause is a Root Directory still set to `fullstack_property_rental/`, removed in `0444991`: Vercel's builds fail while the same output assembles in CI. DEPLOY.md's first section lists the settings to change.
+  - Gate: lint, typecheck, format, codegen, 330 unit/web tests, 235 integration tests, build, E2E 3/3.
