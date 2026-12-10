@@ -2,27 +2,26 @@
 
 The repository is connected to the Vercel project **e-commerce-project** in the **ezhao14** scope. Use that project's stable production hostname for the first launch. The custom hostname can follow once the site works publicly. [Vercel project](https://vercel.com/ezhao14/e-commerce-project)
 
-## Fix the project settings first
+## Project settings
 
-Every deployment since the rebuild has failed, and the production URL still serves the earlier app.
-The project's settings were made for the old layout, which kept the app in `fullstack_property_rental/`.
-Commit `0444991` removed that folder, so a Root Directory still pointing there finds nothing to build.
-The first lines of a failed deployment's **Build Logs** confirm it. In **Project → Settings → Build and
-Deployment**:
+The production hostname is **https://e-commerce-project-nine-pink.vercel.app**, and `APP_URL` is already
+set to it for Production. The build settings were corrected on 10 December 2026 and should stay like this
+in **Project → Settings → Build and Deployment**:
 
-1. **Root Directory:** clear it so the build runs from the repository root.
+1. **Root Directory:** empty, so the build runs from the repository root. (It used to point at
+   `fullstack_property_rental/`, which commit `0444991` removed, and every build failed.)
 2. **Framework Preset:** **Other**.
-3. **Build Command, Install Command, Output Directory:** turn every override off. The repository's
-   `vercel.json` sets `npm ci` and `npm run build:vercel`, and the build writes `.vercel/output` itself.
+3. **Build Command, Install Command, Output Directory:** no overrides. The repository's `vercel.json`
+   sets `npm ci` and `npm run build:vercel`, and the build writes `.vercel/output` itself.
 4. **Node.js Version:** **24.x**.
 
-Save, then set the environment variables below before redeploying. Without them the API function
-refuses to start, every `/api` and `/graphql` request returns an error, and the function's runtime
-logs name each missing variable.
+The site's pages already load. Until the variables below are set, the API function refuses to start:
+every `/api` and `/graphql` request returns an error, and the function's runtime logs name the first
+missing variable.
 
 ## Prepare the database and providers
 
-1. Choose the existing project's production hostname in Vercel. Use its HTTPS origin for `APP_URL`. All callback URLs below use this same origin.
+1. `APP_URL` is `https://e-commerce-project-nine-pink.vercel.app`. All callback URLs below use this same origin.
 2. Create a PostgreSQL 17 database with pgvector on Neon and a TLS Redis database on Upstash. Choose nearby regions. Use the pooled Neon URL for application traffic and the direct URL for migrations. The database user running migrations needs permission to install the extensions in migration 0001. [Provider setup](SETUP.md)
 3. In the Google web OAuth client, register the exact redirect URI `<APP_URL>/api/auth/google/callback`. Add the account being used for smoke testing to the test audience if the OAuth app is in testing.
 4. In the Stripe sandbox, register a **snapshot** webhook destination at `<APP_URL>/api/stripe/webhook`. Select `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Copy the endpoint's signing secret into the production environment. [Stripe webhook setup](https://docs.stripe.com/webhooks)
