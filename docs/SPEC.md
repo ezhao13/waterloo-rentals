@@ -6,15 +6,14 @@
 
 ## 1. Objective
 
-Waterloo Rentals is a **demo** rental marketplace for Waterloo, Ontario. Tenants (mostly students
+Waterloo Rentals is a rental marketplace for Waterloo, Ontario. Tenants (mostly students
 and co-op workers) search in plain English ("2-bed under $1000 near campus"), open a listing and
 reserve it by paying a holding deposit through Stripe Checkout. Landlords publish and manage
 listings and see deposits on their units.
 
-It is a portfolio project. Each line of the resume entry below has to be literally true of the code
-and easy to defend in an interview:
+Four requirements define V1. Each has to be literally true of the code and verifiable from it:
 
-| # | Resume claim | What makes it true (verifiable) |
+| # | Requirement | What makes it true (verifiable) |
 |---|---|---|
 | R1 | React/TypeScript frontend and a **typed GraphQL API** on Node.js and PostgreSQL, with **Google OAuth** and **role-based access** for tenants and landlords | Vite + React 19 + TS SPA; GraphQL Yoga on Node 24 with SDL-first schema and **GraphQL Code Generator** types on both server (resolver signatures) and client (typed documents); Postgres via Kysely; Google OAuth 2.0 Authorization Code + PKCE with server-side sessions; `@auth(requires: [...])` / `@public` directives on **every** root field, enforced by a test, plus ownership checks in services |
 | R2 | **AI search** using **OpenAI function calling** that turns queries into **schema-validated filters** run as **parameterized SQL**, ranked by **pgvector** semantic similarity | One forced, `strict` function call returns filter arguments → validated by a Zod schema (bounds, enums, dates) → compiled by Kysely into parameterized SQL (no string interpolation of model output, asserted by unit tests) → `ORDER BY embedding <=> $query_embedding` on a pgvector HNSW-indexed column |
@@ -30,7 +29,7 @@ visually distinct from template UIs.
 * **Visitor (signed out)** — search, browse, open listings. AI search allowed but rate-limited per IP.
 * **Tenant** — everything a visitor can do, plus reserve a listing (deposit), see/cancel own holds, see own bookings.
 * **Landlord** — create, edit, publish/unpublish own listings; see bookings and deposit status on own listings. Cannot reserve.
-* A user signs in with Google; on first sign-in they choose a role (tenant or landlord). Role can be switched from the account page (demo affordance; authorization is evaluated per request, so a switch takes effect immediately).
+* A user signs in with Google; on first sign-in they choose a role (tenant or landlord). Role can be switched from the account page (one account can rent and let; authorization is evaluated per request, so a switch takes effect immediately).
 
 Flows:
 1. **Search** `/` → type a query → see how it was interpreted as removable filter tokens → ranked results → open listing.
@@ -70,7 +69,7 @@ All commands run from the repository root.
 npm install                      # install all workspaces
 docker compose up -d db redis    # local Postgres+pgvector and Redis
 npm run db:migrate               # apply SQL migrations (DATABASE_URL)
-npm run db:seed                  # demo landlords + ~50 Waterloo listings (+ embeddings if OPENAI_API_KEY set);
+npm run db:seed                  # sample landlords + ~50 Waterloo listings (+ embeddings if OPENAI_API_KEY set);
                                  # re-runnable: updates in place and moves lease terms to the next starts
 npm run db:embed                 # embed listings whose text or model changed (needs OPENAI_API_KEY)
 npm run dev                      # web (Vite :5173) + server (:4000) with /api proxied
@@ -136,7 +135,7 @@ non-Waterloo homes, client-side-only auth.
 
 Extensions: `vector`, `btree_gist`, `citext` (`gen_random_uuid()` is built into PostgreSQL 13+).
 
-* **users** `id uuid pk`, `google_sub text unique null` (null for seeded demo landlords), `email citext unique`, `name`, `avatar_url`, `role user_role null` (`TENANT|LANDLORD`, null until onboarding), `is_demo bool`, timestamps.
+* **users** `id uuid pk`, `google_sub text unique null` (null for seeded sample landlords), `email citext unique`, `name`, `avatar_url`, `role user_role null` (`TENANT|LANDLORD`, null until onboarding), `is_demo bool`, timestamps.
 * **sessions** `id text pk` (= SHA-256 of the cookie token; the raw token is never stored), `user_id → users`, `expires_at`, `created_at`, `last_seen_at`. 30-day sliding expiry.
 * **listings** `id uuid pk`, `landlord_id → users`, `title` (8–120), `description` (40–4000), `listing_type` (`ENTIRE_PLACE|PRIVATE_ROOM`), `property_kind` (`APARTMENT|HOUSE|TOWNHOUSE|CONDO|BASEMENT`), `bedrooms` 0–8 (0 = studio; for PRIVATE_ROOM it is the unit's bedroom count), `bathrooms numeric(3,1)` 0.5–6, `rent_cents` 20 000–1 000 000, `deposit_cents` 5 000–200 000, `available_from date`, `lease_months` ∈ {4, 8, 12}, `furnished`, `pets_allowed`, `utilities_included`, `parking` (bool), `laundry` (`IN_UNIT|IN_BUILDING|NONE`), `neighbourhood`, `street` (approximate, e.g. "Lester St near Columbia St W"), `lat`/`lng` (bounded to Waterloo Region, already jittered), `status` (`DRAFT|PUBLISHED|ARCHIVED`), `embedding vector(1536) null`, `embedding_model`, `embedding_hash` (hash of the embedded text → re-embed only on change), `search_tsv tsvector` generated (keyword fallback), `published_at` (required while PUBLISHED, by CHECK), timestamps. Indexes: status, landlord, HNSW `vector_cosine_ops` on embedding, GIN on `search_tsv`.
 * **bookings** `id uuid pk`, `listing_id → listings`, `tenant_id → users`, `move_in date`, `move_out date` (exclusive), `status` (`PENDING_PAYMENT|CONFIRMED|EXPIRED|CANCELLED|REFUNDED`), `deposit_cents`, `currency` (`cad`), `hold_expires_at`, `stripe_checkout_session_id unique`, `stripe_checkout_url`, `stripe_payment_intent_id unique`, `confirmed_at`, `cancelled_at`, `refunded_at`, timestamps. A partial unique index allows each tenant **one** `PENDING_PAYMENT` booking at a time.
@@ -179,7 +178,7 @@ type Mutation {
 * `SearchHit { listing: Listing!, similarity: Float, distanceKm: Float }`.
 * `Viewer` is the signed-in user and the only type that exposes an email address; other people appear as `Landlord` / `BookingParty` (name and avatar only).
 * `SignInOptions { google: Boolean!, devLogin: Boolean! }` tells the sign-in page which methods this server offers (Google only when its credentials are configured; dev login never in production).
-* `chooseRole` sets the role the first time and also switches it later: it's a demo, so trying the other side is a feature. Changing role doesn't touch existing listings or bookings.
+* `chooseRole` sets the role the first time and also switches it later, so the same person can rent one term and let a place another. Changing role doesn't touch existing listings or bookings.
 * `Neighbourhood { id, name, city, centre, distances }` and `Listing.distances` share one `LandmarkDistance { landmark, km, walkMinutes }` shape, nearest first.
 * `ListingConnection` is cursor-paginated (`edges`, `pageInfo`) without a total count, which would cost a second scan per page.
 * `listing(id)` shows a published listing to anyone, and a draft or archived one only to its owner (by ownership, whatever their current role). An unknown or malformed id gives `null`, not an error.

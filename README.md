@@ -1,6 +1,6 @@
 # Waterloo Rentals
 
-A portfolio rental marketplace for Waterloo, Ontario. Search by campus, rent and lease preferences, inspect a floor plan, and reserve a sample listing through Stripe test Checkout. Landlords can publish listings and see bookings on their properties.
+A rental marketplace for Waterloo, Ontario. Tenants search by campus, rent and lease preferences, inspect a floor plan and reserve a term by paying a deposit through Stripe Checkout (test mode). Landlords publish listings and see bookings on their properties.
 
 ## Run locally
 
