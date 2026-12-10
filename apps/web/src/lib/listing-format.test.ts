@@ -10,6 +10,7 @@ import {
   formatRent,
   formatWalk,
   listingFeatures,
+  keepDatesWhole,
 } from './listing-format';
 
 describe('describeListingType', () => {
@@ -85,5 +86,13 @@ describe('AVAILABILITY_TEXT', () => {
   it('explains a hold in terms of the real hold length', () => {
     expect(AVAILABILITY_TEXT.ON_HOLD.detail).toContain('35 minutes');
     expect(AVAILABILITY_TEXT.RESERVED.label).toBe('Reserved');
+  });
+});
+
+describe('keepDatesWhole', () => {
+  it('joins the words of each date but leaves the dash breakable on both sides', () => {
+    const text = keepDatesWhole('Sep 1, 2027 – Apr 30, 2028');
+    const nbsp = String.fromCharCode(0xa0);
+    expect(text).toBe(`Sep${nbsp}1,${nbsp}2027 – Apr${nbsp}30,${nbsp}2028`);
   });
 });

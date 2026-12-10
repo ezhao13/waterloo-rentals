@@ -8,6 +8,7 @@ import {
   formatInstantDate,
   formatLeaseLength,
   formatRent,
+  keepDatesWhole,
 } from '../../lib/listing-format';
 import styles from './lease-panel.module.css';
 import { type ListingDetail } from './listing-query';
@@ -18,11 +19,6 @@ const AVAILABILITY_TONE: Record<Availability, string | undefined> = {
   ON_HOLD: styles.onHold,
   RESERVED: styles.reserved,
 };
-
-/** "Sep 1, 2027 – Aug 31, 2028" may wrap before the dash, never inside a date. */
-function breakOnlyAtDash(range: string): string {
-  return range.replace(/ (?!–)/g, String.fromCharCode(0xa0));
-}
 
 /** Rent, term, deposit, whether the term is free, and who is letting it. */
 export function LeasePanel({ listing, className }: { listing: ListingDetail; className?: string }) {
@@ -45,7 +41,7 @@ export function LeasePanel({ listing, className }: { listing: ListingDetail; cla
           <dt>Lease</dt>
           <dd>
             <span className="num">
-              {breakOnlyAtDash(formatTerm(listing.availableFrom, listing.leaseMonths))}
+              {keepDatesWhole(formatTerm(listing.availableFrom, listing.leaseMonths))}
             </span>{' '}
             <span className={styles.note}>{formatLeaseLength(listing.leaseMonths)}</span>
           </dd>
