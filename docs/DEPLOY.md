@@ -1,10 +1,10 @@
 # Deploy Waterloo Rentals
 
-The repository is connected to the Vercel project **e-commerce-project** in the **ezhao14** scope. Use that project's stable production hostname for the first launch. The custom hostname can follow once the site works publicly. [Vercel project](https://vercel.com/ezhao14/e-commerce-project)
+The repository is connected to the Vercel project **waterloo-rentals** in the **ezhao14** scope. Use that project's stable production hostname for the first launch. The custom hostname can follow once the site works publicly. [Vercel project](https://vercel.com/ezhao14/waterloo-rentals)
 
 ## Project settings
 
-The production hostname is **https://e-commerce-project-nine-pink.vercel.app**, and `APP_URL` is already
+The production hostname is **https://waterloo-rentals.vercel.app**, and `APP_URL` is already
 set to it for Production. The build settings were corrected on 10 December 2026 and should stay like this
 in **Project → Settings → Build and Deployment**:
 
@@ -21,7 +21,7 @@ missing variable.
 
 ## Prepare the database and providers
 
-1. `APP_URL` is `https://e-commerce-project-nine-pink.vercel.app`. All callback URLs below use this same origin.
+1. `APP_URL` is `https://waterloo-rentals.vercel.app`. All callback URLs below use this same origin.
 2. Create a PostgreSQL 17 database with pgvector on Neon and a TLS Redis database on Upstash. Choose nearby regions. Use the pooled Neon URL for application traffic and the direct URL for migrations. The database user running migrations needs permission to install the extensions in migration 0001. [Provider setup](SETUP.md)
 3. In the Google web OAuth client, register the exact redirect URI `<APP_URL>/api/auth/google/callback`. Add the account being used for smoke testing to the test audience if the OAuth app is in testing.
 4. In the Stripe sandbox, register a **snapshot** webhook destination at `<APP_URL>/api/stripe/webhook`. Select `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`. Copy the endpoint's signing secret into the production environment. [Stripe webhook setup](https://docs.stripe.com/webhooks)

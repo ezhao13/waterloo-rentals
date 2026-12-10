@@ -39,7 +39,7 @@ is Washington, D.C. (`iad1`), right next to it, which keeps database and Redis r
      - `http://localhost:5173/api/auth/google/callback` (local Vite dev)
      - `http://localhost:4000/api/auth/google/callback` (Docker / production build locally)
      - `https://waterloo-rentals.is-a.dev/api/auth/google/callback` (production)
-     - `https://e-commerce-project-nine-pink.vercel.app/api/auth/google/callback` (the live Vercel site)
+     - `https://waterloo-rentals.vercel.app/api/auth/google/callback` (the live Vercel site)
    - *Authorized JavaScript origins* are not needed (the OAuth flow runs on the server).
    - Click **Create**, then **copy the client secret immediately or download the JSON**. Google may not show the secret again, and if you lose it you'll need to make a new one. Put the values in `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 5. **Audience** → while the app is in *Testing*, only listed **test users** (up to 100) can sign in. Add your own Google account now. When the site is live, click **Publish app** so anyone can sign in. With only the three basic scopes, publishing does not require verification. Google may show the domain rather than your logo/name until you do the optional brand verification.
@@ -90,7 +90,7 @@ is Washington, D.C. (`iad1`), right next to it, which keeps database and Redis r
 
 ## 6. Vercel
 
-1. The repository is already linked to the Vercel project **e-commerce-project** on the free Hobby plan. If you start over, sign up at <https://vercel.com/signup> with GitHub and import the repository.
+1. The repository is already linked to the Vercel project **waterloo-rentals** on the free Hobby plan. If you start over, sign up at <https://vercel.com/signup> with GitHub and import the repository.
 2. Follow the project settings, environment variables and deployment checks in [DEPLOY.md](DEPLOY.md).
 
 ## 7. is-a.dev subdomain (after the site is live on Vercel)
@@ -108,7 +108,7 @@ that description yourself.
 
 | Variable | Local `.env` | Vercel (Production) | Notes |
 |---|---|---|---|
-| `APP_URL` | `http://localhost:5173` | already set: `https://e-commerce-project-nine-pink.vercel.app` | Switch to the is-a.dev name once it is approved. |
+| `APP_URL` | `http://localhost:5173` | already set: `https://waterloo-rentals.vercel.app` | Switch to the is-a.dev name once it is approved. |
 | `DATABASE_URL` | docker default | Neon pooled | |
 | `DATABASE_URL_UNPOOLED` | (empty) | — (only used from your machine) | Neon direct, for migrate/seed |
 | `REDIS_URL` | docker default | Upstash `rediss://…` | |
