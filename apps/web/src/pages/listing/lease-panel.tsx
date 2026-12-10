@@ -1,7 +1,7 @@
 import { type Availability, formatCad, formatDate, formatTerm } from '@wr/shared';
 
 import { Avatar } from '../../components/avatar/avatar';
-import { ReservePanel } from '../bookings/reserve-button';
+import { ReservePanel } from '../bookings/reserve-panel';
 import { cx } from '../../lib/cx';
 import {
   AVAILABILITY_TEXT,
@@ -71,14 +71,15 @@ export function LeasePanel({ listing, className }: { listing: ListingDetail; cla
         <p className={styles.availabilityDetail}>{availability.detail}</p>
       </div>
 
-      {/* The site's one disclosure lives here, next to the price and the deposit. */}
+      {listing.status === 'PUBLISHED' && !listing.isMine && listing.availability !== 'RESERVED' ? (
+        <ReservePanel listingId={listing.id} availability={listing.availability} />
+      ) : null}
+
+      {/* The site's one disclosure lives here, next to the price, the deposit and Reserve. */}
       <p className={styles.sample}>
         <strong>Sample listing.</strong> Places on Waterloo Rentals can&rsquo;t actually be rented,
         and no real money changes hands.
       </p>
-      {listing.status === 'PUBLISHED' && !listing.isMine && listing.availability !== 'RESERVED' && (
-        <ReservePanel id={listing.id} available={listing.availability === 'AVAILABLE'} />
-      )}
 
       <div className={styles.landlord}>
         <h3 className={styles.subheading}>Listed by</h3>
