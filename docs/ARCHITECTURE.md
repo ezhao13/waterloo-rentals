@@ -6,7 +6,7 @@ PostgreSQL holds everything that must be correct. Redis holds things that can be
 
 ```
  Browser ── React 19 · React Router · TanStack Query · generated GraphQL types
-    │  same origin: /graphql · /api/auth/* · /api/stripe/webhook · /api/health
+    │  same origin: /api/graphql · /api/auth/* · /api/stripe/webhook · /api/health
     ▼
  Express ── security headers · request IDs · body limits · sliding-window rate limits
     │
