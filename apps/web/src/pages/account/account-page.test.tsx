@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -95,9 +95,11 @@ describe('account page', () => {
 
     await user.click(await main().findByRole('button', { name: 'Sign out' }));
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /to rent near UW and Laurier/ }),
-    ).toHaveFocus();
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: /to rent near UW and Laurier/,
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(router.state.location.pathname).toBe('/');
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeVisible();
     expect(api.calls('SignOut')).toHaveLength(1);

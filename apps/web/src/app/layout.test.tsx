@@ -145,7 +145,8 @@ describe('header account area', () => {
     await user.click(await header().findByRole('button', { name: 'Priya, account menu' }));
     await user.click(header().getByRole('link', { name: 'Your account' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your account' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Your account' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(header().getByRole('button', { name: 'Priya, account menu' })).toHaveAttribute(
       'aria-expanded',
       'false',
