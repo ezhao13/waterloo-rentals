@@ -62,6 +62,9 @@ export function Layout() {
               <li>
                 <Link to="/about#reserving">How reserving works</Link>
               </li>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
             </ul>
           </nav>
         </div>
