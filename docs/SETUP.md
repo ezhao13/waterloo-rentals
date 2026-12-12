@@ -47,8 +47,8 @@ is Washington, D.C. (`iad1`), right next to it, which keeps database and Redis r
 
 ## 2. Stripe (test mode only)
 
-1. Create an account at <https://dashboard.stripe.com/register>. You do **not** need to activate payments or enter business details; test mode works immediately.
-2. Make sure the dashboard is in **test mode / sandbox** (toggle or sandbox picker at the top). Go to **Developers → API keys** and reveal the **Secret key**. It must start with `sk_test_`, and the server refuses to start with a live key. Put it in `.env` as `STRIPE_SECRET_KEY`. The publishable key is not needed because we redirect to Stripe-hosted Checkout.
+1. Create an account at <https://dashboard.stripe.com/register>. You do **not** need to activate payments or enter business details; test mode works immediately. One account can serve several projects: give each project its own sandbox. This project's sandbox is named **Waterloo Rentals** (sandbox menu → *Settings* → *Business* → *Account name*), which is also the name test Checkout pages show.
+2. In that sandbox, open **API keys** → **Create secret key** → *Building your own integration* → **Full access, except sensitive operations** (Checkout Sessions, refunds and webhook endpoints stay writable; payouts and transfers do not). Name it `waterloo-rentals-server`. Stripe shows the key once, so copy it straight into `.env` as `STRIPE_SECRET_KEY`. Limited keys start with `rk_test_` and full-access keys with `sk_test_`; the server accepts either and refuses live keys. The publishable key is not needed because we redirect to Stripe-hosted Checkout.
 3. **Local webhooks:** install the Stripe CLI (<https://docs.stripe.com/stripe-cli>), or use Docker with no install (shown below). Then run:
    ```bash
    stripe login
@@ -114,7 +114,7 @@ that description yourself.
 | `REDIS_URL` | docker default | Upstash `rediss://…` | |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | yes | yes | |
 | `OPENAI_API_KEY` | optional | optional | Enables model-backed search and embeddings |
-| `STRIPE_SECRET_KEY` | optional | yes (`sk_test_…`) | |
+| `STRIPE_SECRET_KEY` | optional | yes (`rk_test_…` or `sk_test_…`) | |
 | `STRIPE_WEBHOOK_SECRET` | from `stripe listen` | from the dashboard endpoint | different values |
 | `ENABLE_DEV_LOGIN` | `true` | **do not set** | ignored in production anyway |
 
