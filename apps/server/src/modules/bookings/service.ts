@@ -1,4 +1,4 @@
-import { BOOKING, leaseEndExclusive } from '@wr/shared';
+import { addDays, BOOKING, formatDate, leaseEndExclusive } from '@wr/shared';
 import Stripe from 'stripe';
 import { isExclusionViolation, isUniqueViolation } from '../../db/errors.js';
 import type { Db } from '../../db/pool.js';
@@ -90,10 +90,25 @@ async function createHold(deps: AppDeps, tenant: string, id: string) {
   }
 }
 
+/**
+ * The name at the top of Stripe Checkout. Without it, Checkout shows the Stripe account's public
+ * business name, which a sandbox can't set before activation.
+ */
+export const CHECKOUT_DISPLAY_NAME = 'Waterloo Rentals';
+
+/** The lease as the listing shows it: first day to last day, both inclusive. */
+export function checkoutTerm(moveIn: string, moveOutExclusive: string): string {
+  return 'Lease ' + formatDate(moveIn) + ' – ' + formatDate(addDays(moveOutExclusive, -1));
+}
+
 /** The amount, dates, product label and absolute expiry stay identical across retries. */
-function sessionParameters(row: BookingRow, origin: string): Stripe.Checkout.SessionCreateParams {
+export function sessionParameters(
+  row: BookingRow,
+  origin: string,
+): Stripe.Checkout.SessionCreateParams {
   return {
     mode: 'payment',
+    branding_settings: { display_name: CHECKOUT_DISPLAY_NAME },
     allowed_payment_method_types: ['card'],
     client_reference_id: row.id,
     metadata: { bookingId: row.id },
@@ -110,7 +125,7 @@ function sessionParameters(row: BookingRow, origin: string): Stripe.Checkout.Ses
           unit_amount: row.deposit_cents,
           product_data: {
             name: 'Rental holding deposit',
-            description: row.move_in + ' to ' + row.move_out,
+            description: checkoutTerm(row.move_in, row.move_out),
           },
         },
       },
