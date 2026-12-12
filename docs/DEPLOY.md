@@ -5,7 +5,7 @@ The repository is connected to the Vercel project **waterloo-rentals** in the **
 ## Project settings
 
 The production hostname is **https://waterloo-rentals.vercel.app**, and `APP_URL` is already
-set to it for Production. The build settings were corrected on 10 December 2026 and should stay like this
+set to it for Production. The project's first hostname, `e-commerce-project-nine-pink.vercel.app`, is a project domain that redirects permanently (308) to it, keeping the path and query. The build settings were corrected on 10 December 2026 and should stay like this
 in **Project → Settings → Build and Deployment**:
 
 1. **Root Directory:** empty, so the build runs from the repository root. (It used to point at
@@ -67,7 +67,7 @@ A push to `main` triggers the linked project. After changing project settings or
 
 The requested name is `waterloo-rentals.is-a.dev`. The registry accepts applications from non-commercial developer projects and reviews the working site. Approval is discretionary. Keep the stable Vercel URL available during review. [Registration terms](https://github.com/is-a-dev/register/blob/main/TERMS_OF_SERVICE.md)
 
-Once the site passes the public checks, add the hostname to the Vercel project. Use the exact DNS and verification values Vercel supplies. The registry uses `domains/waterloo-rentals.json` and, for Vercel verification, `domains/_vercel.waterloo-rentals.json`. The owner writes the registration request in their own words and includes the working link and screenshot. After DNS and HTTPS are active, add the new Google callback and Stripe destination, update `APP_URL` and the signing secret together, redeploy, and repeat the public checks. [Vercel registration guide](https://docs.is-a.dev/guides/vercel/) · [Registry instructions](https://github.com/is-a-dev/register)
+Once the site passes the public checks, add the hostname to the Vercel project. Use the exact DNS and verification values Vercel supplies. The hostname was added on 12 December 2026, and Vercel asked for `CNAME cname.vercel-dns.com` on `waterloo-rentals` and `TXT vc-domain-verify=waterloo-rentals.is-a.dev,7074327641bfcf6e66ab` on `_vercel.waterloo-rentals`. The registry uses `domains/waterloo-rentals.json` and, for Vercel verification, `domains/_vercel.waterloo-rentals.json`. The owner writes the registration request in their own words and includes the working link and screenshot. After DNS and HTTPS are active, add the new Google callback and Stripe destination, update `APP_URL` and the signing secret together, redeploy, and repeat the public checks. [Vercel registration guide](https://docs.is-a.dev/guides/vercel/) · [Registry instructions](https://github.com/is-a-dev/register)
 
 ## Run the production container locally
 
