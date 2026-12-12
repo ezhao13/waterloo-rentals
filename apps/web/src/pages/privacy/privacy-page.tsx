@@ -29,22 +29,23 @@ export function PrivacyPage() {
             else. It also stores whether you&rsquo;re renting or letting a place.
           </li>
           <li>
-            <strong>Your sign-in session.</strong> One cookie keeps you signed in for up to 30 days.
-            A second, short-lived cookie protects the sign-in step itself. There are no advertising
-            or analytics cookies.
+            <strong>Your sign-in session.</strong> One cookie keeps you signed in until 30 days
+            after your last visit. A second, short-lived cookie protects the sign-in step itself.
+            There are no advertising or analytics cookies.
           </li>
           <li>
             <strong>Bookings.</strong> The place, your lease dates, the deposit and the booking
-            status, together with Stripe&rsquo;s reference numbers for the payment.
+            status, together with Stripe&rsquo;s reference numbers for the payment. The landlord of
+            that place sees your name and the booking.
           </li>
           <li>
             <strong>Listings you publish.</strong> Everything in a published listing is public,
-            including the street. The map pin is placed near the neighbourhood, never at the
-            address.
+            including the street, and so are your name and Google profile photo, shown as the person
+            listing it. The map pin is placed near the neighbourhood, never at the address.
           </li>
           <li>
             <strong>Your connection.</strong> To limit sign-in and search attempts, the site keeps a
-            one-way scrambled form of your IP address for a short time. The address itself is not
+            one-way scrambled form of your IP address for up to a day. The address itself is not
             stored.
           </li>
         </ul>
