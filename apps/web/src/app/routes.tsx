@@ -6,6 +6,7 @@ import { AccountPage } from '../pages/account/account-page';
 import { HomePage } from '../pages/home/home-page';
 import { ListingPage } from '../pages/listing/listing-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
+import { PrivacyPage } from '../pages/privacy/privacy-page';
 import { SignInPage } from '../pages/sign-in/sign-in-page';
 import { WelcomePage } from '../pages/welcome/welcome-page';
 import { Layout } from './layout';
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'about', element: <AboutPage /> },
+          { path: 'privacy', element: <PrivacyPage /> },
           { path: 'sign-in', element: <SignInPage /> },
           { path: 'listings/:id', element: <ListingPage /> },
           {

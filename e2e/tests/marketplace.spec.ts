@@ -97,7 +97,7 @@ test('landlord publishes a draft that a signed-out visitor can open', async ({ p
 });
 
 test('public pages, onboarding and account settings fit each supported width', async ({ page }) => {
-  for (const path of ['/', '/about', '/missing-page', '/sign-in']) {
+  for (const path of ['/', '/about', '/privacy', '/missing-page', '/sign-in']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await checkAccessibility(page);
