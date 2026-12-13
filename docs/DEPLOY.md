@@ -9,7 +9,7 @@ set to it for Production. The project's first hostname, `e-commerce-project-nine
 in **Project → Settings → Build and Deployment**:
 
 1. **Root Directory:** empty, so the build runs from the repository root. (It used to point at
-   `fullstack_property_rental/`, which commit `0444991` removed, and every build failed.)
+   `fullstack_property_rental/`, which commit `efcfdc4` removed, and every build failed.)
 2. **Framework Preset:** **Other**.
 3. **Build Command, Install Command, Output Directory:** no overrides. The repository's `vercel.json`
    sets `npm ci` and `npm run build:vercel`, and the build writes `.vercel/output` itself.
